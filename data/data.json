@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T07:13:09.205Z",
+  "updatedAt": "2026-12-26T07:31:47.038Z",
   "ppat": [
     {
       "id": "ppat-my42grmb-9rpws",
@@ -93,18 +93,18 @@
       "proses": {
         "dispenda": {
           "status": "selesai",
-          "updatedAt": "2026-12-26",
-          "catatan": ""
+          "catatan": "",
+          "updatedAt": "2026-12-26"
         },
         "kpp": {
           "status": "menunggu",
-          "updatedAt": "2026-12-26",
-          "catatan": ""
+          "catatan": "",
+          "updatedAt": "2026-12-26"
         },
         "bpn": {
           "status": "menunggu",
-          "updatedAt": "2026-12-26",
-          "catatan": ""
+          "catatan": "",
+          "updatedAt": "2026-12-26"
         }
       },
       "pembayaran": {
@@ -607,15 +607,7 @@
         "totalDibayar": 1500001,
         "tanggalLunas": "",
         "catatan": "",
-        "riwayat": [
-          {
-            "id": "pay-my41lkez-a5p11",
-            "tanggal": "2026-12-26",
-            "jumlah": 1500001,
-            "metode": "Transfer Bank",
-            "catatan": ""
-          }
-        ]
+        "riwayat": []
       }
     },
     {
