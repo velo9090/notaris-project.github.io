@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-26T00:00:00.000Z",
+  "ppat": [
+    {
+      "id": "ppat-sample-1",
+      "noBerkas": "PPAT-2026-001",
+      "namaClient": "Budi Santoso",
+      "noHp": "081234567890",
+      "keperluan": "Balik Nama",
+      "lokasiObjek": "SHM No. 01234 - Kel. Sukamaju",
+      "tanggalMasuk": "2026-12-10",
+      "catatanAwal": "Transaksi jual beli tanah pekarangan.",
+      "tahap": "selesai",
+      "berkasMasuk": [
+        { "id": "pbb", "label": "Pajak PBB", "checked": true, "fileName": "pbb_2026.pdf", "catatan": "Lunas 2026" },
+        { "id": "ktp1", "label": "Foto KTP Pihak Pertama", "checked": true, "fileName": "ktp_penjual.jpg", "catatan": "" },
+        { "id": "ktp2", "label": "Foto KTP Pihak Kedua", "checked": true, "fileName": "ktp_pembeli.jpg", "catatan": "" },
+        { "id": "sertifikat", "label": "Sertifikat Tanah", "checked": true, "fileName": "shm_01234.pdf", "catatan": "Asli diterima" }
+      ],
+      "berkasSiap": [
+        { "id": "akta", "label": "Akta Balik Nama", "checked": true, "tanggal": "2026-12-12", "catatan": "Sudah ditandatangani" },
+        { "id": "pbb_siap", "label": "PBB", "checked": true, "tanggal": "2026-12-12", "catatan": "" },
+        { "id": "bphtb", "label": "BPHTB", "checked": true, "tanggal": "2026-12-13", "catatan": "" },
+        { "id": "foto_ktp", "label": "Foto KTP", "checked": true, "tanggal": "2026-12-12", "catatan": "" },
+        { "id": "surat_kuasa", "label": "Surat Kuasa", "checked": true, "tanggal": "2026-12-12", "catatan": "" },
+        { "id": "ktp_kuasa", "label": "KTP Kuasa", "checked": true, "tanggal": "2026-12-12", "catatan": "" }
+      ],
+      "proses": {
+        "dispenda": { "status": "selesai", "catatan": "Validasi BPHTB selesai.", "updatedAt": "2026-12-15" },
+        "kpp": { "status": "selesai", "catatan": "SSP PPh final terverifikasi.", "updatedAt": "2026-12-18" },
+        "bpn": { "status": "selesai", "catatan": "Sertifikat sudah terbit atas nama pembeli.", "updatedAt": "2026-12-23" }
+      },
+      "pembayaran": {
+        "status": "sudah_dibayar",
+        "totalBiaya": 7500000,
+        "totalDibayar": 5000000,
+        "tanggalLunas": "",
+        "catatan": "Pelunasan sisa saat pengambilan sertifikat.",
+        "riwayat": [
+          { "id": "pay-1", "tanggal": "2026-12-10", "jumlah": 3000000, "metode": "Transfer", "catatan": "DP Awal" },
+          { "id": "pay-2", "tanggal": "2026-12-18", "jumlah": 2000000, "metode": "Tunai", "catatan": "Pembayaran tahap 2" }
+        ]
+      }
+    }
+  ],
+  "notaris": [
+    {
+      "id": "not-sample-1",
+      "noBerkas": "NOT-2026-001",
+      "namaClient": "PT Maju Sejahtera",
+      "jenisAkta": "Pendirian PT / CV",
+      "status": "Proses AHU / Instansi",
+      "tanggalMasuk": "2026-12-20",
+      "noHp": "081987654321",
+      "catatan": "Menunggu verifikasi nama perseroan."
+    }
+  ]
+}
