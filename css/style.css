@@ -253,6 +253,8 @@ html[data-theme="dark"] .icon-moon { display: none; }
 .theme-float-btn:hover { background: var(--surface-soft); }
 
 .login-card {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   max-width: 430px;
   background: var(--surface);
@@ -260,6 +262,50 @@ html[data-theme="dark"] .icon-moon { display: none; }
   border-radius: var(--radius-lg);
   padding: 40px 36px;
   box-shadow: var(--shadow-md);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.btn-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.login-loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(3px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  z-index: 5;
+  text-align: center;
+  padding: 24px;
+}
+html[data-theme="dark"] .login-loading-overlay {
+  background: rgba(21, 31, 48, 0.88);
+}
+.loading-spinner-lg {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--border-strong);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+.login-loading-overlay p {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .login-brand {
@@ -503,30 +549,6 @@ textarea { resize: vertical; min-height: 70px; }
   background: var(--primary);
   color: #fff;
 }
-
-.sync-indicator {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 4px 16px 12px;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-soft);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-.sync-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--text-light);
-  flex-shrink: 0;
-}
-.sync-indicator.synced .sync-dot { background: #16a34a; }
-.sync-indicator.syncing .sync-dot { background: #f59e0b; }
-.sync-indicator.error .sync-dot { background: #dc2626; }
-.sync-indicator.error { color: var(--red); background: var(--red-bg); }
 
 .sidebar-footer {
   display: flex;

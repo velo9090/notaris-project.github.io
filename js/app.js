@@ -172,24 +172,15 @@ function getNotarisById(id) {
 /* ========================
    PERSIST + AUTO-PUSH TO GITHUB
    ======================== */
-function updateSyncIndicator(state, text) {
-  STATE.syncState = state;
-  const box = document.getElementById('sync-indicator');
-  const label = document.getElementById('sync-indicator-text');
-  if (!box || !label) return;
-  box.className = `sync-indicator ${state === 'local' ? '' : state}`;
-  label.textContent = text;
+function updateSyncIndicator() {
+  // Status tersimpan/tersinkron di sidebar dihilangkan sesuai permintaan.
 }
 
 function scheduleAutoGitHubSync(reason = '') {
   const token = GitHubSync.getToken();
-  if (!token) {
-    updateSyncIndicator('local', 'Tersimpan di perangkat');
-    return;
-  }
+  if (!token) return;
   STATE.pendingSyncReason = reason || STATE.pendingSyncReason || 'Perbarui data berkas';
   clearTimeout(STATE.autoSyncTimer);
-  updateSyncIndicator('syncing', 'Menyinkronkan ke GitHub...');
   STATE.autoSyncTimer = setTimeout(() => {
     runAutoGitHubSync();
   }, 650);
@@ -2164,22 +2155,50 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('login-theme-btn').addEventListener('click', toggleTheme);
   document.getElementById('theme-toggle-btn').addEventListener('click', toggleTheme);
 
+  function setLoginLoading(loading, text = 'Memeriksa akun...') {
+    const btn = document.getElementById('login-submit-btn');
+    const spinner = btn.querySelector('.btn-spinner');
+    const label = btn.querySelector('.btn-label');
+    const overlay = document.getElementById('login-loading-overlay');
+    const overlayText = document.getElementById('login-loading-text');
+    const userInput = document.getElementById('login-username');
+    const passInput = document.getElementById('login-password');
+
+    btn.disabled = loading;
+    userInput.disabled = loading;
+    passInput.disabled = loading;
+    spinner.classList.toggle('hidden', !loading);
+    label.textContent = loading ? 'Memuat...' : 'Masuk';
+    overlayText.textContent = text;
+    overlay.classList.toggle('hidden', !loading);
+  }
+
   document.getElementById('login-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const u = document.getElementById('login-username').value.trim();
     const p = document.getElementById('login-password').value;
     const errEl = document.getElementById('login-error');
-    if (u === AUTH_CREDENTIALS.username && p === AUTH_CREDENTIALS.password) {
-      errEl.classList.add('hidden');
-      STATE.user = { username: u, loginAt: new Date().toISOString() };
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(STATE.user));
-      localStorage.setItem(SESSION_KEY, JSON.stringify(STATE.user));
-      showToast(`Selamat datang, ${u}.`, 'success');
-      renderAuthState();
-    } else {
-      errEl.textContent = 'Nama notaris atau password tidak sesuai.';
-      errEl.classList.remove('hidden');
-    }
+
+    errEl.classList.add('hidden');
+    setLoginLoading(true, 'Memeriksa akun...');
+
+    setTimeout(() => {
+      if (u === AUTH_CREDENTIALS.username && p === AUTH_CREDENTIALS.password) {
+        setLoginLoading(true, 'Berhasil masuk, menyiapkan ruang kerja...');
+        setTimeout(() => {
+          STATE.user = { username: u, loginAt: new Date().toISOString() };
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(STATE.user));
+          localStorage.setItem(SESSION_KEY, JSON.stringify(STATE.user));
+          setLoginLoading(false);
+          showToast(`Selamat datang, ${u}.`, 'success');
+          renderAuthState();
+        }, 450);
+      } else {
+        setLoginLoading(false);
+        errEl.textContent = 'Nama notaris atau password tidak sesuai.';
+        errEl.classList.remove('hidden');
+      }
+    }, 650);
   });
 
   document.getElementById('toggle-password').addEventListener('click', () => {
