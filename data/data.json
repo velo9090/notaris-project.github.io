@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T07:11:51.168Z",
+  "updatedAt": "2026-12-26T07:11:53.790Z",
   "ppat": [
     {
       "id": "ppat-my42grmb-9rpws",
@@ -78,15 +78,15 @@
         {
           "id": "surat_kuasa",
           "label": "Surat Kuasa",
-          "checked": false,
-          "tanggal": "",
+          "checked": true,
+          "tanggal": "2026-12-26",
           "catatan": ""
         },
         {
           "id": "ktp_kuasa",
           "label": "KTP Kuasa",
-          "checked": false,
-          "tanggal": "",
+          "checked": true,
+          "tanggal": "2026-12-26",
           "catatan": ""
         }
       ],
