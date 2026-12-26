@@ -110,8 +110,12 @@ function processStatusLabel(status) {
 
 function paymentBadgeInfo(payStatus) {
   if (payStatus === 'lunas') return { label: 'Lunas', cls: 'badge-lunas' };
-  if (payStatus === 'sudah_dibayar') return { label: 'Sudah Dibayar', cls: 'badge-sebagian' };
+  if (payStatus === 'sudah_dibayar') return { label: 'Sebagian Dibayar', cls: 'badge-sebagian' };
   return { label: 'Belum Dibayar', cls: 'badge-neutral' };
+}
+
+function getUncheckedLabels(list) {
+  return (Array.isArray(list) ? list : []).filter((x) => !x.checked).map((x) => x.label);
 }
 
 function latestFinishDate(rec) {
@@ -303,12 +307,12 @@ function syncNavUI() {
   });
 
   const meta = {
-    dashboard: ['Ringkasan', 'Pilih tahap berkas atau tambahkan berkas masuk baru.'],
-    masuk: ['Berkas Masuk', 'Periksa lampiran dari client, lalu konfirmasi ke Berkas Sudah Siap.'],
-    siap: ['Berkas Sudah Siap', 'Cukup perbarui kelengkapan berkas yang sudah masuk dari tahap sebelumnya.'],
-    diproses: ['Sedang Diproses', 'Jika Dispenda, KPP, dan BPN semua selesai, berkas otomatis masuk ke Berkas Selesai.'],
+    dashboard: ['Ringkasan', 'Pantau alur berkas dari kedatangan client hingga selesai dan pembayaran.'],
+    masuk: ['Berkas Masuk', 'Client datang ke kantor dan melampirkan berkas yang diperlukan. Lengkapi semua lampiran sebelum dikonfirmasi.'],
+    siap: ['Berkas Sudah Siap', 'Lengkapi berkas dari lampiran client agar siap diproses ke Dispenda, KPP, dan BPN.'],
+    diproses: ['Sedang Diproses', 'Catat progres di Dispenda, KPP, dan BPN. Jika ketiganya selesai, berkas otomatis masuk ke Berkas Selesai.'],
     'selesai-berkas': ['Berkas Selesai', 'Daftar berkas yang seluruh tahapan instansinya sudah dikonfirmasi selesai.'],
-    pembayaran: ['Pembayaran', 'Pantau tagihan yang Sudah Dibayar (beserta sisa) dan yang sudah Lunas.'],
+    pembayaran: ['Pembayaran', 'Pantau tagihan yang Sebagian Dibayar (beserta sisa) dan yang sudah Lunas.'],
     'notaris-list': ['Daftar Akta Notaris', 'Kelola akta pendirian, perubahan, perjanjian, legalisasi & surat kuasa.'],
     pengaturan: ['Pengaturan & Data', 'Kelola sinkronisasi online otomatis dan cadangan file JSON.']
   };
@@ -388,7 +392,7 @@ function renderToolbarHTML({ includePaymentFilter = false } = {}) {
   if (includePaymentFilter) {
     const opts = [
       { val: 'semua', label: 'Semua' },
-      { val: 'sudah_dibayar', label: 'Sudah Dibayar' },
+      { val: 'sudah_dibayar', label: 'Sebagian Dibayar' },
       { val: 'lunas', label: 'Lunas' },
       { val: 'belum_lunas', label: 'Belum Dibayar' }
     ];
@@ -469,13 +473,13 @@ function renderDashboardHTML() {
         <div class="flow-step-label">Langkah 1</div>
         <div class="flow-title">Berkas Masuk</div>
         <div class="flow-count">${cMasuk}</div>
-        <div class="flow-hint">Menunggu konfirmasi</div>
+        <div class="flow-hint">Lampiran dari client</div>
       </button>
       <button type="button" class="flow-card" data-jump-view="siap">
         <div class="flow-step-label">Langkah 2</div>
         <div class="flow-title">Berkas Sudah Siap</div>
         <div class="flow-count">${cSiap}</div>
-        <div class="flow-hint">Siap diperbarui</div>
+        <div class="flow-hint">Dilengkapi ke instansi</div>
       </button>
       <button type="button" class="flow-card" data-jump-view="diproses">
         <div class="flow-step-label">Langkah 3</div>
@@ -534,12 +538,14 @@ function renderMasukViewHTML() {
   const rows = getFilteredPpat('masuk');
   const body = rows.map((r) => {
     const stat = countChecked(r.berkasMasuk);
-    const complete = stat.done === stat.total && stat.total > 0;
+    const missing = getUncheckedLabels(r.berkasMasuk);
+    const complete = missing.length === 0 && stat.total > 0;
     return `
       <tr>
         <td class="client-cell">
           <strong>${esc(r.namaClient)}</strong>
-          <span>${esc(r.noBerkas)} • Masuk ${formatDate(r.tanggalMasuk)}</span>
+          <span>${esc(r.noBerkas)} • Datang ${formatDate(r.tanggalMasuk)}</span>
+          ${!complete ? `<span class="missing-hint">Kurang: ${esc(missing.join(', '))}</span>` : ''}
         </td>
         <td><span class="badge ${r.keperluan === 'Hibah' ? 'badge-gold' : 'badge-navy'}">${esc(r.keperluan)}</span></td>
         <td>
@@ -550,8 +556,8 @@ function renderMasukViewHTML() {
         </td>
         <td>
           <div class="row-actions">
-            <button type="button" class="btn btn-outline btn-xs" data-open-detail="${esc(r.id)}" data-detail-tab="masuk">Periksa</button>
-            <button type="button" class="btn ${complete ? 'btn-success' : 'btn-primary'} btn-xs" data-confirm-masuk="${esc(r.id)}">Konfirmasi → Siap</button>
+            <button type="button" class="btn btn-outline btn-xs" data-open-detail="${esc(r.id)}" data-detail-tab="masuk">${complete ? 'Lihat Lampiran' : 'Lengkapi Lampiran'}</button>
+            <button type="button" class="btn ${complete ? 'btn-success' : 'btn-outline'} btn-xs" data-confirm-masuk="${esc(r.id)}" ${complete ? '' : 'disabled title="Lengkapi semua lampiran client terlebih dahulu"'}>Konfirmasi → Siap</button>
           </div>
         </td>
       </tr>
@@ -825,7 +831,7 @@ function renderPembayaranViewHTML() {
   return `
     <div class="summary-grid-3">
       <div class="summary-card paid">
-        <div class="label">Sudah Dibayar (${countSebagian} Berkas)</div>
+        <div class="label">Sebagian Dibayar (${countSebagian} Berkas)</div>
         <div class="value">${formatRupiah(sumPaidSebagian)}</div>
         <div class="hint">Total yang sudah dibayarkan sebagian</div>
       </div>
@@ -1275,8 +1281,13 @@ function readAndSaveGhForm() {
    WORKFLOW TRANSITIONS
    ======================== */
 function moveMasukToSiap(rec) {
+  const missing = getUncheckedLabels(rec.berkasMasuk);
+  if (missing.length > 0) {
+    showToast(`Lampiran client belum lengkap: ${missing.join(', ')}.`, 'warning');
+    return;
+  }
   rec.tahap = 'siap';
-  persistData(`"${rec.namaClient}" dikonfirmasi & dipindahkan ke Berkas Sudah Siap.`, `Konfirmasi berkas masuk ${rec.namaClient}`);
+  persistData(`Lampiran "${rec.namaClient}" lengkap & siap dilengkapi untuk Dispenda, KPP, dan BPN.`, `Konfirmasi berkas masuk ${rec.namaClient}`);
   if (STATE.activeDetailId === rec.id) {
     STATE.activeDetailTab = 'siap';
     refreshDetailModal();
@@ -1478,7 +1489,8 @@ function refreshDetailModal() {
 
 function renderDetailMasukHTML(rec) {
   const stat = countChecked(rec.berkasMasuk);
-  const allComplete = stat.done === stat.total && stat.total > 0;
+  const missing = getUncheckedLabels(rec.berkasMasuk);
+  const allComplete = missing.length === 0 && stat.total > 0;
   const items = rec.berkasMasuk.map((item, idx) => `
     <div class="check-item ${item.checked ? 'checked' : ''}">
       <input type="checkbox" data-masuk-check="${idx}" ${item.checked ? 'checked' : ''} />
@@ -1501,22 +1513,26 @@ function renderDetailMasukHTML(rec) {
   `).join('');
 
   return `
-    ${allComplete && rec.tahap === 'masuk' ? `
+    ${rec.tahap === 'masuk' ? (allComplete ? `
       <div class="ready-callout">
-        <span>Semua lampiran client sudah lengkap (${stat.done}/${stat.total}).</span>
-        <button type="button" class="btn btn-success btn-sm" id="btn-confirm-masuk-detail">Konfirmasi &amp; Kirim ke Berkas Siap →</button>
+        <span>Semua lampiran dari client sudah lengkap (${stat.done}/${stat.total}). Siap masuk ke Berkas Sudah Siap.</span>
+        <button type="button" class="btn btn-success btn-sm" id="btn-confirm-masuk-detail">Konfirmasi &amp; Lengkapi untuk Instansi →</button>
       </div>
-    ` : ''}
+    ` : `
+      <div class="pending-callout">
+        <span>Lengkapi dulu berkas yang dibawa client (${stat.done}/${stat.total}). Belum ada: <strong>${esc(missing.join(', '))}</strong></span>
+        <button type="button" class="btn btn-outline btn-sm" disabled>Konfirmasi → Berkas Siap</button>
+      </div>
+    `) : ''}
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
       <div>
-        <h4>Lampiran Berkas Masuk</h4>
-        <p class="muted-text">${stat.done} dari ${stat.total} dokumen sudah diterima.</p>
+        <h4>Berkas yang Dilampirkan Client</h4>
+        <p class="muted-text">Centang dan lampirkan berkas yang diserahkan client saat datang ke kantor (${stat.done}/${stat.total} diterima).</p>
       </div>
-      ${rec.tahap === 'masuk' ? `<button type="button" class="btn btn-primary btn-sm" id="btn-confirm-masuk-alt">Konfirmasi → Berkas Sudah Siap</button>` : ''}
     </div>
     <div class="checklist-grid">${items}</div>
     <div class="inline-add-bar">
-      <input type="text" id="new-masuk-item-label" placeholder="Tambah dokumen lain jika perlu..." />
+      <input type="text" id="new-masuk-item-label" placeholder="Tambah dokumen lain dari client..." />
       <button type="button" class="btn btn-outline btn-sm" id="btn-add-masuk-item">+ Tambah</button>
     </div>
   `;
@@ -1524,7 +1540,15 @@ function renderDetailMasukHTML(rec) {
 
 function renderDetailSiapHTML(rec) {
   const stat = countChecked(rec.berkasSiap);
-  const allComplete = stat.done === stat.total && stat.total > 0;
+  const missing = getUncheckedLabels(rec.berkasSiap);
+  const allComplete = missing.length === 0 && stat.total > 0;
+
+  const clientDocsHTML = rec.berkasMasuk.map((m) => `
+    <span class="client-doc-chip ${m.checked ? 'ok' : 'missing'}">
+      ${m.checked ? '✓' : '○'} ${esc(m.label)}${m.fileName ? ` <em>(${esc(m.fileName)})</em>` : ''}
+    </span>
+  `).join('');
+
   const items = rec.berkasSiap.map((item, idx) => `
     <div class="check-item ${item.checked ? 'checked' : ''}">
       <input type="checkbox" data-siap-check="${idx}" ${item.checked ? 'checked' : ''} />
@@ -1533,27 +1557,35 @@ function renderDetailSiapHTML(rec) {
         <div class="check-item-meta">
           <input type="date" data-siap-date="${idx}" value="${esc(item.tanggal || '')}" style="width:auto;padding:5px 9px;font-size:12.5px;" />
         </div>
-        <input type="text" class="check-note-input" data-siap-note="${idx}" placeholder="Catatan..." value="${esc(item.catatan || '')}" />
+        <input type="text" class="check-note-input" data-siap-note="${idx}" placeholder="Catatan kelengkapan..." value="${esc(item.catatan || '')}" />
       </div>
     </div>
   `).join('');
 
   return `
-    ${allComplete && rec.tahap === 'siap' ? `
+    <div class="client-docs-box">
+      <div class="client-docs-title">Lampiran dari Client (Tahap Berkas Masuk)</div>
+      <div class="client-docs-list">${clientDocsHTML}</div>
+    </div>
+
+    ${rec.tahap === 'siap' ? (allComplete ? `
       <div class="ready-callout">
-        <span>Seluruh berkas siap sudah lengkap (${stat.done}/${stat.total}).</span>
-        <button type="button" class="btn btn-success btn-sm" data-move-stage="diproses">Kirim ke Sedang Diproses →</button>
+        <span>Semua berkas pengajuan sudah lengkap (${stat.done}/${stat.total}). Siap diproses ke Dispenda, KPP &amp; BPN.</span>
+        <button type="button" class="btn btn-success btn-sm" data-move-stage="diproses">Kirim ke Dispenda, KPP &amp; BPN →</button>
       </div>
-    ` : ''}
+    ` : `
+      <div class="pending-callout">
+        <span>Lengkapi berkas pengajuan ke kantor terkait (${stat.done}/${stat.total}). Kurang: <strong>${esc(missing.join(', '))}</strong></span>
+        <button type="button" class="btn btn-outline btn-sm" disabled>Kirim ke Sedang Diproses</button>
+      </div>
+    `) : ''}
+
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
       <div>
-        <h4>Update Kelengkapan Berkas Siap</h4>
+        <h4>Kelengkapan untuk Diproses ke Dispenda, KPP &amp; BPN</h4>
         <p class="muted-text">${stat.done} dari ${stat.total} berkas siap. Perubahan tersimpan otomatis.</p>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-outline btn-sm" data-move-stage="masuk">← Berkas Masuk</button>
-        <button type="button" class="btn btn-primary btn-sm" data-move-stage="diproses">Lanjut ke Sedang Diproses →</button>
-      </div>
+      <button type="button" class="btn btn-outline btn-sm" data-move-stage="masuk">← Kembali ke Berkas Masuk</button>
     </div>
     <div class="checklist-grid">${items}</div>
   `;
@@ -1690,7 +1722,7 @@ function renderDetailPembayaranHTML(rec) {
             <label for="pay-status-select">Status Pembayaran</label>
             <select id="pay-status-select">
               <option value="belum_lunas" ${rec.pembayaran.status === 'belum_lunas' ? 'selected' : ''}>Belum Dibayar</option>
-              <option value="sudah_dibayar" ${rec.pembayaran.status === 'sudah_dibayar' ? 'selected' : ''}>Sudah Dibayar (Sebagian)</option>
+              <option value="sudah_dibayar" ${rec.pembayaran.status === 'sudah_dibayar' ? 'selected' : ''}>Sebagian Dibayar</option>
               <option value="lunas" ${rec.pembayaran.status === 'lunas' ? 'selected' : ''}>Lunas</option>
             </select>
           </div>
@@ -1761,9 +1793,21 @@ function bindDetailEvents(rec) {
   body.querySelectorAll('[data-move-stage]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.moveStage;
+      if (target === 'diproses') {
+        const missing = getUncheckedLabels(rec.berkasSiap);
+        if (missing.length > 0) {
+          showToast(`Lengkapi dulu berkas pengajuan: ${missing.join(', ')}.`, 'warning');
+          return;
+        }
+      }
       rec.tahap = target;
       STATE.activeDetailTab = target;
-      persistData(`Berkas dipindahkan ke ${stageBadgeInfo(target).label}.`, `Pindah tahap ${rec.namaClient}`);
+      persistData(
+        target === 'diproses'
+          ? `Berkas "${rec.namaClient}" dikirim untuk diproses ke Dispenda, KPP & BPN.`
+          : `Berkas dipindahkan ke ${stageBadgeInfo(target).label}.`,
+        `Pindah tahap ${rec.namaClient}`
+      );
       refreshDetailModal();
       renderCurrentView();
     });

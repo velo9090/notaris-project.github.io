@@ -4,11 +4,11 @@ Aplikasi web statis (HTML, CSS, JavaScript) yang bersih dan mudah digunakan untu
 
 ## Alur Kerja PPAT
 
-1. **Berkas Masuk** — Input nama client, keperluan (`Balik Nama` / `Hibah`), dan centang/lampirkan dokumen (Pajak PBB, Foto KTP Pihak Pertama, Foto KTP Pihak Kedua, Sertifikat Tanah). Klik **Konfirmasi → Siap** agar otomatis masuk ke **Berkas Sudah Siap**.
-2. **Berkas Sudah Siap** — Tidak perlu menambah berkas baru; cukup **Update Berkas** (Akta Balik Nama, PBB, BPHTB, Foto KTP, Surat Kuasa, KTP Kuasa) lalu lanjut ke **Sedang Diproses**.
+1. **Berkas Masuk** — Saat client datang ke kantor dan melampirkan berkas yang diperlukan (Pajak PBB, Foto KTP Pihak Pertama, Foto KTP Pihak Kedua, Sertifikat Tanah). Berkas baru dapat dikonfirmasi ke **Berkas Sudah Siap** setelah seluruh lampiran client lengkap.
+2. **Berkas Sudah Siap** — Tahap melengkapi berkas dari lampiran client agar siap diproses ke kantor terkait (**Dispenda**, **KPP**, dan **BPN**). Tidak perlu menambah berkas baru; cukup **Update Berkas** (Akta Balik Nama, PBB, BPHTB, Foto KTP, Surat Kuasa, KTP Kuasa). Setelah semua lengkap, kirim ke **Sedang Diproses**.
 3. **Sedang Diproses** — Catat status, tanggal, dan catatan pada **Dispenda**, **Kantor Pajak (KPP)**, dan **BPN**. Saat ketiganya dikonfirmasi **Selesai**, berkas **otomatis masuk ke Berkas Selesai**.
 4. **Berkas Selesai** — Ringkasan seluruh berkas yang tahapan instansinya sudah selesai, terhubung langsung ke **Pembayaran**.
-5. **Pembayaran** — Pantau status **Sudah Dibayar** (lengkap dengan Total Biaya, Total Sudah Dibayarkan, dan Sisa Belum Dibayarkan) serta **Lunas**.
+5. **Pembayaran** — Pantau status **Sebagian Dibayar** (lengkap dengan Total Biaya, Total Sudah Dibayarkan, dan Sisa Belum Dibayarkan) serta **Lunas**.
 
 ## Login
 
