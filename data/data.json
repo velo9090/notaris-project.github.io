@@ -1,15 +1,129 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T06:56:57.451Z",
+  "updatedAt": "2026-12-26T07:09:53.789Z",
   "ppat": [
     {
-      "id": "ppat-my42grmb-9rpws",
-      "namaClient": "larixe vardnice",
+      "id": "ppat-my42xeqb-j4ncx",
+      "namaClient": "dad sdada",
       "keperluan": "Balik Nama",
-      "noHp": "08232232223",
+      "noHp": "0978907",
       "tanggalMasuk": "2026-12-26",
+      "noBerkas": "PPAT-2026-009",
+      "lokasiObjek": "011233",
+      "catatanAwal": "",
+      "tahap": "masuk",
+      "berkasMasuk": [
+        {
+          "id": "pbb",
+          "label": "Pajak PBB",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp1",
+          "label": "Foto KTP Pihak Pertama",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp2",
+          "label": "Foto KTP Pihak Kedua",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "sertifikat",
+          "label": "Sertifikat Tanah",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        }
+      ],
+      "berkasSiap": [
+        {
+          "id": "akta",
+          "label": "Akta Balik Nama",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "pbb_siap",
+          "label": "PBB",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "bphtb",
+          "label": "BPHTB",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "foto_ktp",
+          "label": "Foto KTP",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "surat_kuasa",
+          "label": "Surat Kuasa",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp_kuasa",
+          "label": "KTP Kuasa",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        }
+      ],
+      "proses": {
+        "dispenda": {
+          "status": "menunggu",
+          "catatan": "",
+          "updatedAt": ""
+        },
+        "kpp": {
+          "status": "menunggu",
+          "catatan": "",
+          "updatedAt": ""
+        },
+        "bpn": {
+          "status": "menunggu",
+          "catatan": "",
+          "updatedAt": ""
+        }
+      },
+      "pembayaran": {
+        "status": "belum_lunas",
+        "totalBiaya": 0,
+        "totalDibayar": 0,
+        "tanggalLunas": "",
+        "catatan": "",
+        "riwayat": []
+      }
+    },
+    {
+      "id": "ppat-my42grmb-9rpws",
       "noBerkas": "PPAT-2026-008",
+      "namaClient": "larixe vardnice",
+      "noHp": "08232232223",
+      "keperluan": "Balik Nama",
       "lokasiObjek": "SHM 01123",
+      "tanggalMasuk": "2026-12-26",
       "catatanAwal": "",
       "tahap": "masuk",
       "berkasMasuk": [
