@@ -1,112 +1,75 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SiNotaris & PPAT — Sistem Pencatatan Berkas</title>
+  <title>SiNotaris &amp; PPAT — Pencatatan Berkas Kantor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- LOGIN VIEW -->
-  <section id="login-view" class="login-screen" aria-label="Halaman Login">
-    <div class="login-visual">
-      <div class="login-brand-mark">
-        <div class="seal-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- LOGIN SCREEN -->
+  <section id="login-view" class="login-screen" aria-label="Halaman Masuk">
+    <button type="button" id="login-theme-btn" class="theme-float-btn" title="Ganti Mode Terang / Gelap" aria-label="Ganti Mode Gelap">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <span class="theme-label">Mode Gelap</span>
+    </button>
+
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-seal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3L4 7v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V7l-8-4z" />
             <path d="M9 12l2 2 4-4" />
           </svg>
         </div>
-        <span>Kantor Notaris &amp; PPAT</span>
+        <div>
+          <h1>SiNotaris &amp; PPAT</h1>
+          <p>Sistem Pencatatan Berkas Kantor</p>
+        </div>
       </div>
-      <h1 class="login-hero-title">Pencatatan Berkas yang <em>Tertib</em>, Rapi, dan Terlacak.</h1>
-      <p class="login-hero-desc">
-        Kelola berkas masuk, kelengkapan akta, progres instansi (Dispenda, KPP, BPN), hingga pelunasan pembayaran klien dalam satu ruang kerja berbasis data JSON.
+
+      <form id="login-form" autocomplete="off">
+        <div class="form-group">
+          <label for="login-username">Nama Notaris</label>
+          <input id="login-username" type="text" placeholder="Masukkan nama notaris" required />
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <div class="input-with-action">
+            <input id="login-password" type="password" placeholder="Masukkan password" required />
+            <button type="button" id="toggle-password" class="input-inline-btn" title="Tampilkan password" aria-label="Tampilkan password">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="login-error" class="form-error hidden" role="alert"></div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Masuk</button>
+      </form>
+
+      <p class="login-footnote">
+        Kelola berkas Balik Nama, Hibah, proses instansi, dan pembayaran klien dengan rapi dan mudah.
       </p>
-      <div class="login-features">
-        <div class="login-feature-item">
-          <span class="dot"></span>
-          <span>Pemisahan mode <strong>Notaris</strong> &amp; <strong>PPAT</strong> (Balik Nama &amp; Hibah)</span>
-        </div>
-        <div class="login-feature-item">
-          <span class="dot"></span>
-          <span>Pelacakan progres <strong>Dispenda → KPP → BPN</strong> dengan catatan</span>
-        </div>
-        <div class="login-feature-item">
-          <span class="dot"></span>
-          <span>Kontrol pembayaran: <strong>Sudah Dibayar</strong>, sisa tagihan otomatis, &amp; <strong>Lunas</strong></span>
-        </div>
-        <div class="login-feature-item">
-          <span class="dot"></span>
-          <span>Penyimpanan <strong>format JSON</strong> lengkap dengan ekspor &amp; impor cadangan</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="login-panel">
-      <div class="login-card">
-        <div class="login-card-header">
-          <span class="eyebrow">Akses Kantor</span>
-          <h2>Masuk ke SiNotaris</h2>
-          <p>Silakan masukkan nama notaris dan kata sandi untuk mengelola berkas.</p>
-        </div>
-
-        <form id="login-form" autocomplete="off">
-          <div class="form-group">
-            <label for="login-username">Nama Notaris</label>
-            <div class="input-with-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
-              </svg>
-              <input id="login-username" type="text" placeholder="Contoh: admin" required />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="login-password">Password</label>
-            <div class="input-with-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
-              <input id="login-password" type="password" placeholder="Masukkan password" required />
-              <button type="button" id="toggle-password" class="icon-btn-inline" title="Tampilkan/Sembunyikan password" aria-label="Tampilkan password">
-                <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div id="login-error" class="form-error hidden" role="alert"></div>
-
-          <button type="submit" class="btn btn-primary btn-block">
-            Masuk ke Aplikasi
-          </button>
-        </form>
-
-        <div class="login-hint">
-          <div class="hint-title">Catatan Penyimpanan &amp; Keamanan</div>
-          <p>Aplikasi berjalan statis di browser dengan penyimpanan data JSON lokal. Karena tidak menggunakan server backend, login ini berfungsi sebagai gerbang akses lokal.</p>
-        </div>
-      </div>
     </div>
   </section>
 
-  <!-- MAIN APPLICATION SHELL -->
+  <!-- MAIN APPLICATION -->
   <div id="app-shell" class="app-shell hidden">
-    <!-- Mobile Backdrop -->
     <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
 
     <!-- SIDEBAR -->
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-brand">
-        <div class="seal-icon small" aria-hidden="true">
+        <div class="brand-seal small" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3L4 7v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V7l-8-4z" />
             <path d="M9 12l2 2 4-4" />
@@ -125,20 +88,16 @@
       <div class="sidebar-section">
         <div class="sidebar-label">Pilih Jenis</div>
         <div class="jenis-switcher" role="tablist" aria-label="Pilih Jenis Layanan">
-          <button type="button" class="jenis-btn active" data-jenis="PPAT" role="tab" aria-selected="true">
-            <span class="jenis-dot ppat"></span>PPAT
-          </button>
-          <button type="button" class="jenis-btn" data-jenis="NOTARIS" role="tab" aria-selected="false">
-            <span class="jenis-dot notaris"></span>NOTARIS
-          </button>
+          <button type="button" class="jenis-btn active" data-jenis="PPAT" role="tab" aria-selected="true">PPAT</button>
+          <button type="button" class="jenis-btn" data-jenis="NOTARIS" role="tab" aria-selected="false">NOTARIS</button>
         </div>
       </div>
 
-      <!-- Navigation Menus -->
-      <nav id="ppat-nav" class="sidebar-nav" aria-label="Navigasi PPAT">
+      <!-- PPAT Menu -->
+      <nav id="ppat-nav" class="sidebar-nav" aria-label="Menu PPAT">
         <div class="sidebar-label">Menu PPAT</div>
         <button type="button" class="nav-item active" data-view="dashboard">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
           <span>Ringkasan</span>
         </button>
         <button type="button" class="nav-item" data-view="masuk">
@@ -156,14 +115,20 @@
           <span>Sedang Diproses</span>
           <span id="badge-diproses" class="nav-badge">0</span>
         </button>
-        <button type="button" class="nav-item" data-view="selesai">
+        <button type="button" class="nav-item" data-view="selesai-berkas">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
           <span>Berkas Selesai</span>
           <span id="badge-selesai" class="nav-badge">0</span>
         </button>
+        <button type="button" class="nav-item" data-view="pembayaran">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Pembayaran</span>
+          <span id="badge-pembayaran" class="nav-badge">0</span>
+        </button>
       </nav>
 
-      <nav id="notaris-nav" class="sidebar-nav hidden" aria-label="Navigasi Notaris">
+      <!-- Notaris Menu -->
+      <nav id="notaris-nav" class="sidebar-nav hidden" aria-label="Menu Notaris">
         <div class="sidebar-label">Menu Notaris</div>
         <button type="button" class="nav-item active" data-view="notaris-list">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -173,11 +138,16 @@
       </nav>
 
       <div class="sidebar-nav secondary-nav">
-        <div class="sidebar-label">Sistem &amp; Data</div>
-        <button type="button" class="nav-item" data-view="json">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Data JSON &amp; Cadangan</span>
+        <button type="button" class="nav-item" data-view="pengaturan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Pengaturan &amp; Data</span>
         </button>
+      </div>
+
+      <!-- Subtle auto-sync status -->
+      <div id="sync-indicator" class="sync-indicator" title="Status penyimpanan otomatis">
+        <span class="sync-dot"></span>
+        <span id="sync-indicator-text">Tersimpan di perangkat</span>
       </div>
 
       <div class="sidebar-footer">
@@ -202,46 +172,36 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
           <div>
-            <div class="breadcrumb">
-              <span id="topbar-jenis-pill" class="jenis-pill ppat">PPAT</span>
-              <span class="crumb-sep">/</span>
-              <span id="topbar-page-title">Ringkasan</span>
-            </div>
-            <p id="topbar-subtitle" class="topbar-subtitle">Pantau seluruh berkas Balik Nama &amp; Hibah secara terstruktur.</p>
+            <h2 id="topbar-page-title" class="page-title">Ringkasan</h2>
+            <p id="topbar-subtitle" class="page-subtitle">Pantau seluruh berkas Balik Nama dan Hibah dengan mudah.</p>
           </div>
         </div>
 
         <div class="topbar-right">
-          <button type="button" id="quick-push-btn" class="btn btn-github btn-sm" title="Update data JSON & push ke GitHub">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
-            <span class="hide-sm">Push GitHub</span>
-          </button>
-          <button type="button" id="quick-export-btn" class="btn btn-outline btn-sm" title="Unduh cadangan JSON">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span class="hide-sm">Ekspor JSON</span>
+          <button type="button" id="theme-toggle-btn" class="btn btn-outline btn-sm" title="Ganti Mode Terang / Gelap">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <span class="theme-label hide-sm">Mode Gelap</span>
           </button>
           <button type="button" id="primary-add-btn" class="btn btn-primary btn-sm">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            <span>Berkas Baru</span>
+            <span>Tambah Berkas</span>
           </button>
         </div>
       </header>
 
-      <!-- Workspace Content -->
-      <main id="content-area" class="content-area">
-        <!-- Rendered dynamically by app.js -->
-      </main>
+      <main id="content-area" class="content-area"></main>
     </div>
   </div>
 
-  <!-- MODAL: CREATE / EDIT BERKAS PPAT -->
+  <!-- MODAL: TAMBAH / EDIT INFO BERKAS PPAT -->
   <div id="ppat-form-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ppat-modal-title">
     <div class="modal-backdrop" data-close-modal="ppat-form-modal"></div>
     <div class="modal-dialog modal-lg">
       <div class="modal-header">
         <div>
-          <span class="eyebrow">Formulir PPAT</span>
           <h3 id="ppat-modal-title">Tambah Berkas Masuk</h3>
+          <p class="muted-text">Isi nama client, keperluan, dan centang lampiran yang diterima.</p>
         </div>
         <button type="button" class="icon-btn" data-close-modal="ppat-form-modal" aria-label="Tutup">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -262,7 +222,7 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="ppat-no-hp">No. Telepon / WA</label>
+            <label for="ppat-no-hp">No. Telepon / WhatsApp</label>
             <input id="ppat-no-hp" type="text" placeholder="08xxxxxxxxxx" />
           </div>
           <div class="form-group">
@@ -270,8 +230,8 @@
             <input id="ppat-tanggal-masuk" type="date" />
           </div>
           <div class="form-group">
-            <label for="ppat-no-berkas">No. Berkas (opsional)</label>
-            <input id="ppat-no-berkas" type="text" placeholder="Otomatis jika dikosongkan" />
+            <label for="ppat-no-berkas">No. Berkas (otomatis jika kosong)</label>
+            <input id="ppat-no-berkas" type="text" placeholder="PPAT-2026-001" />
           </div>
           <div class="form-group">
             <label for="ppat-lokasi">Lokasi / No. Sertifikat Tanah</label>
@@ -279,14 +239,12 @@
           </div>
         </div>
 
-        <div class="form-section-divider">
-          <span>Lampiran Berkas Masuk dari Client</span>
-        </div>
+        <div class="section-heading-sm">Berkas yang Dilampirkan Client</div>
         <div id="ppat-form-lampiran-list" class="checklist-grid"></div>
 
         <div class="form-group mt-16">
-          <label for="ppat-catatan">Catatan Awal</label>
-          <textarea id="ppat-catatan" rows="2" placeholder="Catatan tambahan mengenai berkas client..."></textarea>
+          <label for="ppat-catatan">Catatan Tambahan</label>
+          <textarea id="ppat-catatan" rows="2" placeholder="Catatan singkat jika ada..."></textarea>
         </div>
 
         <div class="modal-footer">
@@ -297,14 +255,14 @@
     </div>
   </div>
 
-  <!-- MODAL: DETAIL & WORKFLOW EDITOR PPAT -->
+  <!-- MODAL: DETAIL BERKAS PPAT -->
   <div id="ppat-detail-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detail-client-name">
     <div class="modal-backdrop" data-close-modal="ppat-detail-modal"></div>
     <div class="modal-dialog modal-xl">
       <div class="modal-header detail-header">
         <div>
           <div class="detail-meta-top">
-            <span id="detail-no-berkas" class="code-pill">PPAT-001</span>
+            <span id="detail-no-berkas" class="file-code">PPAT-001</span>
             <span id="detail-keperluan-badge" class="badge badge-navy">Balik Nama</span>
             <span id="detail-stage-badge" class="badge badge-masuk">Berkas Masuk</span>
           </div>
@@ -312,10 +270,7 @@
           <p id="detail-client-meta" class="muted-text"></p>
         </div>
         <div class="detail-header-actions">
-          <button type="button" id="detail-print-btn" class="btn btn-outline btn-sm" title="Cetak ringkasan / kwitansi">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-            <span class="hide-sm">Cetak</span>
-          </button>
+          <button type="button" id="detail-print-btn" class="btn btn-outline btn-sm">Cetak</button>
           <button type="button" id="detail-edit-info-btn" class="btn btn-outline btn-sm">Edit Info</button>
           <button type="button" id="detail-delete-btn" class="btn btn-danger-outline btn-sm">Hapus</button>
           <button type="button" class="icon-btn" data-close-modal="ppat-detail-modal" aria-label="Tutup">
@@ -324,28 +279,26 @@
         </div>
       </div>
 
-      <!-- Stage Tabs inside Detail -->
       <div class="detail-tabs" role="tablist">
         <button type="button" class="detail-tab active" data-detail-tab="masuk" role="tab">1. Berkas Masuk</button>
-        <button type="button" class="detail-tab" data-detail-tab="siap" role="tab">2. Berkas Sudah Siap</button>
+        <button type="button" class="detail-tab" data-detail-tab="siap" role="tab">2. Berkas Siap</button>
         <button type="button" class="detail-tab" data-detail-tab="diproses" role="tab">3. Sedang Diproses</button>
-        <button type="button" class="detail-tab" data-detail-tab="selesai" role="tab">4. Berkas Selesai &amp; Pembayaran</button>
+        <button type="button" class="detail-tab" data-detail-tab="selesai-berkas" role="tab">4. Berkas Selesai</button>
+        <button type="button" class="detail-tab" data-detail-tab="pembayaran" role="tab">5. Pembayaran</button>
       </div>
 
-      <div id="detail-tab-body" class="modal-body detail-body">
-        <!-- Rendered dynamically -->
-      </div>
+      <div id="detail-tab-body" class="modal-body detail-body"></div>
     </div>
   </div>
 
-  <!-- MODAL: CREATE / EDIT NOTARIS -->
+  <!-- MODAL: TAMBAH / EDIT NOTARIS -->
   <div id="notaris-form-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="notaris-modal-title">
     <div class="modal-backdrop" data-close-modal="notaris-form-modal"></div>
     <div class="modal-dialog">
       <div class="modal-header">
         <div>
-          <span class="eyebrow">Formulir Notaris</span>
           <h3 id="notaris-modal-title">Tambah Akta Notaris</h3>
+          <p class="muted-text">Catat informasi akta umum kantor Notaris.</p>
         </div>
         <button type="button" class="icon-btn" data-close-modal="notaris-form-modal" aria-label="Tutup">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -391,7 +344,7 @@
         </div>
         <div class="form-group">
           <label for="notaris-catatan">Keterangan / Catatan</label>
-          <textarea id="notaris-catatan" rows="3" placeholder="Rincian akta atau berkas yang diperlukan..."></textarea>
+          <textarea id="notaris-catatan" rows="3" placeholder="Rincian akta atau catatan..."></textarea>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" data-close-modal="notaris-form-modal">Batal</button>
@@ -401,7 +354,7 @@
     </div>
   </div>
 
-  <!-- MODAL: CONFIRM DIALOG -->
+  <!-- MODAL: KONFIRMASI -->
   <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
     <div class="modal-backdrop" data-close-modal="confirm-modal"></div>
     <div class="modal-dialog modal-sm">
@@ -418,10 +371,7 @@
     </div>
   </div>
 
-  <!-- PRINT AREA -->
   <div id="print-area" class="print-only"></div>
-
-  <!-- TOAST CONTAINER -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <script src="js/storage.js"></script>

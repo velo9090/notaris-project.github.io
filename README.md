@@ -1,36 +1,27 @@
 # SiNotaris & PPAT — Aplikasi Pencatatan Berkas
 
-Aplikasi web statis (HTML, CSS, JavaScript) untuk membantu pencatatan dan pemantauan berkas **Notaris** dan **PPAT** dengan penyimpanan berformat **JSON**. Siap dijalankan langsung di browser maupun dipublikasikan melalui GitHub Pages.
+Aplikasi web statis (HTML, CSS, JavaScript) yang bersih dan mudah digunakan untuk kantor **Notaris** dan **PPAT**, dilengkapi **Mode Gelap**, penyimpanan format **JSON**, serta sinkronisasi otomatis ke GitHub.
 
-## Fitur Utama
+## Alur Kerja PPAT
 
-- **Login Lokal**
-  - Nama Notaris: `admin`
-  - Password: `990123`
-- **Pilih Jenis Layanan**: **PPAT** dan **NOTARIS**
-- **Modul PPAT**
-  - **Keperluan**: `Balik Nama` dan `Hibah`
-  - **Berkas Masuk**: Input nama client, metadata berkas, serta checklist & lampiran (Pajak PBB, Foto KTP Pihak Pertama, Foto KTP Pihak Kedua, Sertifikat Tanah + item kustom)
-  - **Berkas Sudah Siap**: Checklist kesiapan (Akta Balik Nama, PBB, BPHTB, Foto KTP, Surat Kuasa, KTP Kuasa + item kustom)
-  - **Berkas Sedang Diproses**: 3 tahapan instansi (**Dispenda → Kantor Pajak (KPP) → BPN**), lengkap dengan status & input keterangan/catatan di tiap langkah
-  - **Berkas Selesai & Pembayaran**: Filter **Sudah Dibayar (Sebagian)** dan **Lunas / Sudah Lunas**. Untuk berkas yang sudah dibayar sebagian ditampilkan **Total Biaya**, **Total yang Sudah Dibayarkan**, **Sisa yang Belum Dibayarkan** (otomatis), dan riwayat pembayaran/termin
-- **Modul Notaris**: Daftar akta umum (Pendirian PT/CV, Perubahan Akta, Perjanjian, Legalisasi/Waarmerking, Surat Kuasa)
-- **Penyimpanan JSON**: Tersimpan otomatis di `localStorage` dalam format JSON, dilengkapi fitur **Ekspor `.json`**, **Impor `.json`**, pratinjau JSON langsung, dan cetak ringkasan/kwitansi.
-- **Update JSON & Push ke GitHub**: Tombol **Push GitHub** di topbar serta panel sinkronisasi di menu **Data JSON & Cadangan** untuk **Update JSON & Push**, **Tarik dari GitHub**, dan **Uji Koneksi** melalui GitHub REST Contents API (`data/data.json`).
+1. **Berkas Masuk** — Input nama client, keperluan (`Balik Nama` / `Hibah`), dan centang/lampirkan dokumen (Pajak PBB, Foto KTP Pihak Pertama, Foto KTP Pihak Kedua, Sertifikat Tanah). Klik **Konfirmasi → Siap** agar otomatis masuk ke **Berkas Sudah Siap**.
+2. **Berkas Sudah Siap** — Tidak perlu menambah berkas baru; cukup **Update Berkas** (Akta Balik Nama, PBB, BPHTB, Foto KTP, Surat Kuasa, KTP Kuasa) lalu lanjut ke **Sedang Diproses**.
+3. **Sedang Diproses** — Catat status, tanggal, dan catatan pada **Dispenda**, **Kantor Pajak (KPP)**, dan **BPN**. Saat ketiganya dikonfirmasi **Selesai**, berkas **otomatis masuk ke Berkas Selesai**.
+4. **Berkas Selesai** — Ringkasan seluruh berkas yang tahapan instansinya sudah selesai, terhubung langsung ke **Pembayaran**.
+5. **Pembayaran** — Pantau status **Sudah Dibayar** (lengkap dengan Total Biaya, Total Sudah Dibayarkan, dan Sisa Belum Dibayarkan) serta **Lunas**.
 
-## Cara Menggunakan Tombol Push ke GitHub
+## Login
 
-1. Buka GitHub → **Settings → Developer settings → Personal access tokens → Fine-grained tokens**.
-2. Buat token baru yang dibatasi hanya ke repository `velo9090/notaris-project.github.io` dengan izin **Repository permissions → Contents: Read and write**.
-3. Di aplikasi, buka menu **Data JSON & Cadangan**, masukkan token tersebut pada kolom **GitHub Personal Access Token (PAT)**, lalu klik **Simpan Pengaturan** atau langsung **Update JSON & Push ke GitHub**.
-4. Setelah token terisi, tombol **Push GitHub** di pojok kanan atas dapat digunakan kapan saja untuk mengirim pembaruan `data/data.json` terbaru ke branch `main`.
-5. *(Keamanan)* Token tidak pernah disimpan ke dalam file JSON maupun source code; aktifkan **Ingat token di browser ini** hanya pada perangkat pribadi.
+- **Nama Notaris:** `admin`
+- **Password:** `990123`
 
-## Catatan Keamanan
+## Mode Gelap
 
-Karena aplikasi ini berjalan sepenuhnya di sisi klien (statis untuk GitHub Pages tanpa server backend), kredensial login hanya berfungsi sebagai gerbang akses lokal. Untuk penggunaan produksi dengan data pribadi klien nyata, disarankan memindahkan autentikasi dan database ke backend yang aman serta rutin mengunduh cadangan file `.json`.
+Klik tombol **Mode Gelap / Mode Terang** di halaman login atau pojok kanan atas aplikasi. Pilihan tersimpan otomatis.
 
-## Menjalankan Aplikasi
+## Sinkronisasi Otomatis ke GitHub
 
-1. Buka file `index.html` langsung di browser, atau jalankan server statis lokal.
-2. Untuk GitHub Pages, push branch `main` ke repository `https://github.com/velo9090/notaris-project.github.io.git` lalu aktifkan Pages dari branch `main` (root).
+1. Buat **Fine-grained Personal Access Token** di GitHub khusus untuk repository `velo9090/notaris-project.github.io` dengan izin **Contents: Read and write**.
+2. Buka menu **Pengaturan & Data**, masukkan token tersebut, lalu klik **Simpan & Aktifkan Otomatis**.
+3. Setelah aktif, setiap tombol **Simpan**, **Konfirmasi**, **Update**, dan **Catat Pembayaran** otomatis memperbarui file `data/data.json` dan mengirimnya ke GitHub di latar belakang (tanpa tombol Push terpisah).
+4. *(Keamanan)* Token hanya disimpan di browser dan tidak pernah ditulis ke dalam file JSON.

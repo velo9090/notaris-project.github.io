@@ -4,6 +4,7 @@
 
 const STORAGE_KEY = 'sinotaris_ppat_json_v1';
 const SESSION_KEY = 'sinotaris_session_v1';
+const THEME_KEY = 'sinotaris_theme_v1';
 
 const DEFAULT_BERKAS_MASUK = [
   { id: 'pbb', label: 'Pajak PBB' },
@@ -304,6 +305,15 @@ function normalizeStore(raw) {
   };
 }
 
+function allProcessStepsDone(record) {
+  if (!record || !record.proses) return false;
+  return (
+    record.proses.dispenda?.status === 'selesai' &&
+    record.proses.kpp?.status === 'selesai' &&
+    record.proses.bpn?.status === 'selesai'
+  );
+}
+
 function normalizePpatRecord(r) {
   const masuk = Array.isArray(r.berkasMasuk) && r.berkasMasuk.length ? r.berkasMasuk : createDefaultMasukItems();
   const siap = Array.isArray(r.berkasSiap) && r.berkasSiap.length ? r.berkasSiap : createDefaultSiapItems();
@@ -317,6 +327,11 @@ function normalizePpatRecord(r) {
   const pembayaran = { ...createDefaultPembayaran(), ...(r.pembayaran || {}) };
   if (!Array.isArray(pembayaran.riwayat)) pembayaran.riwayat = [];
 
+  let tahap = ['masuk', 'siap', 'diproses', 'selesai'].includes(r.tahap) ? r.tahap : 'masuk';
+  if (allProcessStepsDone({ proses })) {
+    tahap = 'selesai';
+  }
+
   return {
     id: r.id || makeId('ppat'),
     noBerkas: r.noBerkas || 'PPAT-000',
@@ -326,7 +341,7 @@ function normalizePpatRecord(r) {
     lokasiObjek: r.lokasiObjek || '',
     tanggalMasuk: r.tanggalMasuk || todayISO(),
     catatanAwal: r.catatanAwal || '',
-    tahap: ['masuk', 'siap', 'diproses', 'selesai'].includes(r.tahap) ? r.tahap : 'masuk',
+    tahap,
     berkasMasuk: masuk,
     berkasSiap: siap,
     proses,
