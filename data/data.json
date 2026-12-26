@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T07:12:00.159Z",
+  "updatedAt": "2026-12-26T07:12:03.233Z",
   "ppat": [
     {
       "id": "ppat-my42grmb-9rpws",
@@ -92,9 +92,9 @@
       ],
       "proses": {
         "dispenda": {
-          "status": "menunggu",
+          "status": "proses",
           "catatan": "",
-          "updatedAt": ""
+          "updatedAt": "2026-12-26"
         },
         "kpp": {
           "status": "menunggu",
