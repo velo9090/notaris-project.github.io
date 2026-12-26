@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T07:11:47.447Z",
+  "updatedAt": "2026-12-26T07:11:51.168Z",
   "ppat": [
     {
       "id": "ppat-my42grmb-9rpws",
@@ -57,22 +57,22 @@
         {
           "id": "pbb_siap",
           "label": "PBB",
-          "checked": false,
-          "tanggal": "",
+          "checked": true,
+          "tanggal": "2026-12-26",
           "catatan": ""
         },
         {
           "id": "bphtb",
           "label": "BPHTB",
-          "checked": false,
-          "tanggal": "",
+          "checked": true,
+          "tanggal": "2026-12-26",
           "catatan": ""
         },
         {
           "id": "foto_ktp",
           "label": "Foto KTP",
-          "checked": false,
-          "tanggal": "",
+          "checked": true,
+          "tanggal": "2026-12-26",
           "catatan": ""
         },
         {
