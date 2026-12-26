@@ -434,3 +434,220 @@ const Store = {
     });
   }
 };
+
+/* ==========================================================
+   GitHub REST Contents API Sync (Client-side JSON Push/Pull)
+   ========================================================== */
+const GH_CONFIG_KEY = 'sinotaris_gh_config_v1';
+const GH_TOKEN_SESSION_KEY = 'sinotaris_gh_token_session_v1';
+const GH_TOKEN_LOCAL_KEY = 'sinotaris_gh_token_local_v1';
+
+const DEFAULT_GH_CONFIG = {
+  owner: 'velo9090',
+  repo: 'notaris-project.github.io',
+  branch: 'main',
+  path: 'data/data.json',
+  rememberToken: false,
+  lastPushAt: '',
+  lastCommitUrl: '',
+  lastCommitMsg: ''
+};
+
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+function base64ToUtf8(b64) {
+  const clean = String(b64 || '').replace(/\s+/g, '');
+  const binary = atob(clean);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new TextDecoder('utf-8').decode(bytes);
+}
+
+function encodeRepoPath(path) {
+  return String(path || '')
+    .split('/')
+    .map((seg) => encodeURIComponent(seg.trim()))
+    .filter(Boolean)
+    .join('/');
+}
+
+function translateGitHubError(status, apiMsg) {
+  if (status === 401) return 'Token GitHub tidak valid atau sudah kedaluwarsa (HTTP 401).';
+  if (status === 403) return 'Akses ditolak (HTTP 403). Pastikan token memiliki izin "Contents: Read and write" untuk repository ini.';
+  if (status === 404) return 'Repository, branch, atau file tidak ditemukan (HTTP 404). Periksa owner, repo, branch, dan izin token.';
+  if (status === 409) return 'Konflik versi file (HTTP 409). Silakan "Tarik dari GitHub" terlebih dahulu lalu push ulang.';
+  if (status === 422) return `Permintaan ditolak GitHub (HTTP 422): ${apiMsg || 'Periksa branch atau isi file.'}`;
+  return `Gagal terhubung ke GitHub (HTTP ${status})${apiMsg ? ': ' + apiMsg : '.'}`;
+}
+
+const GitHubSync = {
+  loadConfig() {
+    try {
+      const raw = localStorage.getItem(GH_CONFIG_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return { ...DEFAULT_GH_CONFIG, ...(parsed || {}) };
+    } catch {
+      return { ...DEFAULT_GH_CONFIG };
+    }
+  },
+
+  saveConfig(cfg) {
+    const clean = {
+      owner: String(cfg.owner || DEFAULT_GH_CONFIG.owner).trim(),
+      repo: String(cfg.repo || DEFAULT_GH_CONFIG.repo).trim(),
+      branch: String(cfg.branch || DEFAULT_GH_CONFIG.branch).trim(),
+      path: String(cfg.path || DEFAULT_GH_CONFIG.path).trim().replace(/^\/+/, ''),
+      rememberToken: Boolean(cfg.rememberToken),
+      lastPushAt: cfg.lastPushAt || '',
+      lastCommitUrl: cfg.lastCommitUrl || '',
+      lastCommitMsg: cfg.lastCommitMsg || ''
+    };
+    localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(clean));
+    return clean;
+  },
+
+  getToken() {
+    return sessionStorage.getItem(GH_TOKEN_SESSION_KEY) || localStorage.getItem(GH_TOKEN_LOCAL_KEY) || '';
+  },
+
+  setToken(token, remember = false) {
+    const clean = String(token || '').trim();
+    sessionStorage.removeItem(GH_TOKEN_SESSION_KEY);
+    localStorage.removeItem(GH_TOKEN_LOCAL_KEY);
+    if (!clean) return;
+    if (remember) {
+      localStorage.setItem(GH_TOKEN_LOCAL_KEY, clean);
+    } else {
+      sessionStorage.setItem(GH_TOKEN_SESSION_KEY, clean);
+    }
+  },
+
+  clearToken() {
+    sessionStorage.removeItem(GH_TOKEN_SESSION_KEY);
+    localStorage.removeItem(GH_TOKEN_LOCAL_KEY);
+  },
+
+  headers(token) {
+    const h = {
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+    if (token) h.Authorization = `Bearer ${token}`;
+    return h;
+  },
+
+  async testConnection(cfg, token) {
+    const owner = encodeURIComponent(cfg.owner);
+    const repo = encodeURIComponent(cfg.repo);
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
+      method: 'GET',
+      headers: this.headers(token)
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(translateGitHubError(res.status, body.message));
+    }
+    return {
+      fullName: body.full_name,
+      defaultBranch: body.default_branch,
+      canPush: Boolean(body.permissions && body.permissions.push),
+      private: Boolean(body.private)
+    };
+  },
+
+  async pullJson(cfg, token) {
+    const owner = encodeURIComponent(cfg.owner);
+    const repo = encodeURIComponent(cfg.repo);
+    const path = encodeRepoPath(cfg.path);
+    const ref = encodeURIComponent(cfg.branch);
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${ref}`, {
+      method: 'GET',
+      headers: this.headers(token),
+      cache: 'no-store'
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(translateGitHubError(res.status, body.message));
+    }
+    if (!body.content) {
+      throw new Error('File JSON di GitHub kosong atau terlalu besar untuk dibaca via API.');
+    }
+    const text = base64ToUtf8(body.content);
+    return {
+      data: Store.parseImportedJson(text),
+      sha: body.sha || '',
+      htmlUrl: body.html_url || ''
+    };
+  },
+
+  async pushJson(cfg, token, data, commitMessage = '') {
+    if (!token) {
+      throw new Error('Token GitHub belum diisi. Silakan masukkan Personal Access Token terlebih dahulu.');
+    }
+    const owner = encodeURIComponent(cfg.owner);
+    const repo = encodeURIComponent(cfg.repo);
+    const path = encodeRepoPath(cfg.path);
+    const ref = encodeURIComponent(cfg.branch);
+    const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+
+    // 1. Cek SHA file yang ada di GitHub (abaikan jika 404 = file baru)
+    let existingSha = '';
+    const getRes = await fetch(`${url}?ref=${ref}`, {
+      method: 'GET',
+      headers: this.headers(token),
+      cache: 'no-store'
+    });
+    if (getRes.ok) {
+      const getBody = await getRes.json().catch(() => ({}));
+      existingSha = getBody.sha || '';
+    } else if (getRes.status !== 404) {
+      const errBody = await getRes.json().catch(() => ({}));
+      throw new Error(translateGitHubError(getRes.status, errBody.message));
+    }
+
+    // 2. Siapkan JSON bersih (tanpa token/session)
+    data.updatedAt = new Date().toISOString();
+    const jsonText = JSON.stringify(data, null, 2) + '\n';
+    const content = utf8ToBase64(jsonText);
+    const stamp = new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
+    const message = String(commitMessage || '').trim() || `chore: update ${cfg.path} (${stamp})`;
+
+    const payload = {
+      message,
+      content,
+      branch: cfg.branch
+    };
+    if (existingSha) payload.sha = existingSha;
+
+    // 3. PUT ke GitHub Contents API
+    const putRes = await fetch(url, {
+      method: 'PUT',
+      headers: {
+        ...this.headers(token),
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    });
+    const putBody = await putRes.json().catch(() => ({}));
+    if (!putRes.ok) {
+      throw new Error(translateGitHubError(putRes.status, putBody.message));
+    }
+
+    return {
+      commitUrl: (putBody.commit && putBody.commit.html_url) || (putBody.content && putBody.content.html_url) || '',
+      fileUrl: (putBody.content && putBody.content.html_url) || '',
+      message,
+      pushedAt: new Date().toISOString()
+    };
+  }
+};

@@ -18,7 +18,10 @@ const STATE = {
   activeDetailId: null,
   activeDetailTab: 'masuk',
   draftMasukAttachments: [],
-  confirmCallback: null
+  confirmCallback: null,
+  ghConfig: null,
+  ghBusy: false,
+  ghFeedback: null
 };
 
 const PROCESS_STEPS = [
@@ -771,7 +774,85 @@ function renderNotarisViewHTML() {
 function renderJsonViewHTML() {
   const jsonText = JSON.stringify(STATE.data, null, 2);
   const sizeKB = (new Blob([jsonText]).size / 1024).toFixed(1);
+  const cfg = STATE.ghConfig || GitHubSync.loadConfig();
+  const token = GitHubSync.getToken();
+  const lastPushInfo = cfg.lastPushAt
+    ? `Push terakhir: <strong>${esc(new Date(cfg.lastPushAt).toLocaleString('id-ID'))}</strong>${cfg.lastCommitMsg ? ` — ${esc(cfg.lastCommitMsg)}` : ''}${cfg.lastCommitUrl ? ` • <a href="${esc(cfg.lastCommitUrl)}" target="_blank" rel="noopener">Lihat Commit</a>` : ''}`
+    : 'Belum pernah push ke GitHub dari browser ini.';
+
+  const feedbackBanner = STATE.ghFeedback
+    ? `<div class="sync-status-banner ${esc(STATE.ghFeedback.type)}">${STATE.ghFeedback.html || esc(STATE.ghFeedback.message)}</div>`
+    : `<div class="sync-status-banner">${lastPushInfo}</div>`;
+
   return `
+    <div class="panel sync-card">
+      <div class="panel-header">
+        <div>
+          <h3>Update Data JSON &amp; Push ke GitHub</h3>
+          <p class="muted-text" style="margin-top:2px;">Simpan dan sinkronkan seluruh data berkas langsung ke file JSON di repository GitHub melalui GitHub REST API.</p>
+        </div>
+        <span class="badge ${token ? 'badge-lunas' : 'badge-neutral'}">${token ? 'Token Siap' : 'Token Belum Diisi'}</span>
+      </div>
+      <div class="panel-body">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="gh-owner">Owner / Username GitHub</label>
+            <input id="gh-owner" type="text" value="${esc(cfg.owner)}" placeholder="velo9090" />
+          </div>
+          <div class="form-group">
+            <label for="gh-repo">Nama Repository</label>
+            <input id="gh-repo" type="text" value="${esc(cfg.repo)}" placeholder="notaris-project.github.io" />
+          </div>
+          <div class="form-group">
+            <label for="gh-branch">Branch</label>
+            <input id="gh-branch" type="text" value="${esc(cfg.branch)}" placeholder="main" />
+          </div>
+          <div class="form-group">
+            <label for="gh-path">Path File JSON</label>
+            <input id="gh-path" type="text" value="${esc(cfg.path)}" placeholder="data/data.json" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="gh-token">GitHub Personal Access Token (PAT)</label>
+            <div class="input-with-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input id="gh-token" type="password" value="${esc(token)}" placeholder="github_pat_... atau ghp_..." autocomplete="off" />
+              <button type="button" id="gh-toggle-token" class="icon-btn-inline" title="Tampilkan/Sembunyikan token" aria-label="Tampilkan token">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="gh-commit-msg">Pesan Commit (opsional)</label>
+            <input id="gh-commit-msg" type="text" placeholder="Otomatis: chore: update data/data.json (tanggal)" />
+          </div>
+        </div>
+
+        <label class="sync-check-row">
+          <input type="checkbox" id="gh-remember-token" ${cfg.rememberToken ? 'checked' : ''} />
+          <span>Ingat token di browser ini (nonaktifkan di komputer bersama/publik)</span>
+        </label>
+
+        <div class="sync-actions-row">
+          <button type="button" class="btn btn-github btn-sm" id="btn-gh-push" ${STATE.ghBusy ? 'disabled' : ''}>
+            ${STATE.ghBusy ? 'Memproses...' : 'Update JSON & Push ke GitHub'}
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-gh-pull" ${STATE.ghBusy ? 'disabled' : ''}>Tarik dari GitHub</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-gh-test" ${STATE.ghBusy ? 'disabled' : ''}>Uji Koneksi</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-gh-save">Simpan Pengaturan</button>
+          ${token ? `<button type="button" class="btn btn-danger-outline btn-sm" id="btn-gh-clear-token">Hapus Token</button>` : ''}
+        </div>
+
+        ${feedbackBanner}
+
+        <p class="sync-security-note">
+          <strong>Catatan Keamanan:</strong> Gunakan <em>Fine-grained Personal Access Token</em> dari GitHub dengan izin <strong>Contents: Read and write</strong> khusus untuk repository <code>${esc(cfg.owner)}/${esc(cfg.repo)}</code>. Token hanya disimpan di browser dan <strong>tidak pernah</strong> ikut ditulis ke dalam file <code>${esc(cfg.path)}</code>.
+        </p>
+      </div>
+    </div>
+
     <div class="json-grid">
       <div class="panel">
         <div class="panel-header">
@@ -965,6 +1046,164 @@ function bindViewEvents() {
       renderCurrentView();
     });
   });
+
+  // GitHub Sync controls
+  const ghToggle = document.getElementById('gh-toggle-token');
+  if (ghToggle) ghToggle.addEventListener('click', () => {
+    const inp = document.getElementById('gh-token');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  });
+
+  const ghSaveBtn = document.getElementById('btn-gh-save');
+  if (ghSaveBtn) ghSaveBtn.addEventListener('click', () => {
+    readAndSaveGhForm();
+    STATE.ghFeedback = { type: 'success', message: 'Pengaturan GitHub disimpan di browser ini.' };
+    showToast('Pengaturan GitHub disimpan.', 'success');
+    renderCurrentView();
+  });
+
+  const ghClearTokenBtn = document.getElementById('btn-gh-clear-token');
+  if (ghClearTokenBtn) ghClearTokenBtn.addEventListener('click', () => {
+    GitHubSync.clearToken();
+    STATE.ghConfig.rememberToken = false;
+    GitHubSync.saveConfig(STATE.ghConfig);
+    STATE.ghFeedback = { type: '', message: 'Token GitHub dihapus dari browser.' };
+    showToast('Token GitHub dihapus.', 'info');
+    renderCurrentView();
+  });
+
+  const ghTestBtn = document.getElementById('btn-gh-test');
+  if (ghTestBtn) ghTestBtn.addEventListener('click', async () => {
+    const { cfg, token } = readAndSaveGhForm();
+    if (!token) {
+      STATE.ghFeedback = { type: 'error', message: 'Masukkan Personal Access Token (PAT) terlebih dahulu.' };
+      renderCurrentView();
+      return;
+    }
+    STATE.ghBusy = true;
+    renderCurrentView();
+    try {
+      const info = await GitHubSync.testConnection(cfg, token);
+      STATE.ghFeedback = {
+        type: info.canPush ? 'success' : 'error',
+        message: info.canPush
+          ? `Terhubung ke ${info.fullName} (branch default: ${info.defaultBranch}). Izin push: Aktif.`
+          : `Terhubung ke ${info.fullName}, tetapi token ini tidak memiliki izin push.`
+      };
+      showToast(info.canPush ? 'Koneksi GitHub berhasil!' : 'Token tidak punya izin push.', info.canPush ? 'success' : 'warning');
+    } catch (err) {
+      STATE.ghFeedback = { type: 'error', message: err.message };
+      showToast(err.message, 'error');
+    } finally {
+      STATE.ghBusy = false;
+      renderCurrentView();
+    }
+  });
+
+  const ghPullBtn = document.getElementById('btn-gh-pull');
+  if (ghPullBtn) ghPullBtn.addEventListener('click', async () => {
+    const { cfg, token } = readAndSaveGhForm();
+    STATE.ghBusy = true;
+    renderCurrentView();
+    try {
+      const res = await GitHubSync.pullJson(cfg, token);
+      STATE.ghBusy = false;
+      renderCurrentView();
+      askConfirm(
+        'Tarik Data dari GitHub',
+        `Ditemukan ${res.data.ppat.length} berkas PPAT dan ${res.data.notaris.length} akta Notaris di ${cfg.path}. Data lokal saat ini akan diganti.`,
+        () => {
+          STATE.data = res.data;
+          persistData('Data berhasil ditarik dari GitHub.');
+          STATE.ghFeedback = {
+            type: 'success',
+            message: `Berhasil menarik ${res.data.ppat.length} berkas PPAT & ${res.data.notaris.length} akta Notaris dari ${cfg.owner}/${cfg.repo}/${cfg.path}.`
+          };
+          renderCurrentView();
+        }
+      );
+    } catch (err) {
+      STATE.ghBusy = false;
+      STATE.ghFeedback = { type: 'error', message: err.message };
+      showToast(err.message, 'error');
+      renderCurrentView();
+    }
+  });
+
+  const ghPushBtn = document.getElementById('btn-gh-push');
+  if (ghPushBtn) ghPushBtn.addEventListener('click', async () => {
+    const { cfg, token } = readAndSaveGhForm();
+    const commitMsg = (document.getElementById('gh-commit-msg')?.value || '').trim();
+    await executeGitHubPush(cfg, token, commitMsg);
+  });
+}
+
+function readAndSaveGhForm() {
+  const owner = document.getElementById('gh-owner')?.value.trim() || STATE.ghConfig.owner;
+  const repo = document.getElementById('gh-repo')?.value.trim() || STATE.ghConfig.repo;
+  const branch = document.getElementById('gh-branch')?.value.trim() || STATE.ghConfig.branch;
+  const path = document.getElementById('gh-path')?.value.trim() || STATE.ghConfig.path;
+  const rememberToken = Boolean(document.getElementById('gh-remember-token')?.checked);
+  const token = (document.getElementById('gh-token')?.value || '').trim();
+
+  STATE.ghConfig = GitHubSync.saveConfig({
+    ...STATE.ghConfig,
+    owner,
+    repo,
+    branch,
+    path,
+    rememberToken
+  });
+  GitHubSync.setToken(token, rememberToken);
+  return { cfg: STATE.ghConfig, token };
+}
+
+async function executeGitHubPush(cfg, token, commitMsg = '') {
+  if (!token) {
+    STATE.ghFeedback = { type: 'error', message: 'Isi GitHub Personal Access Token (PAT) terlebih dahulu untuk melakukan push.' };
+    showToast('Masukkan token GitHub terlebih dahulu.', 'warning');
+    if (STATE.view !== 'json') setView('json');
+    else renderCurrentView();
+    setTimeout(() => document.getElementById('gh-token')?.focus(), 80);
+    return;
+  }
+
+  STATE.ghBusy = true;
+  const quickBtn = document.getElementById('quick-push-btn');
+  if (quickBtn) {
+    quickBtn.disabled = true;
+    const lbl = quickBtn.querySelector('span');
+    if (lbl) lbl.textContent = 'Pushing...';
+  }
+  if (STATE.view === 'json') renderCurrentView();
+
+  try {
+    persistData();
+    const result = await GitHubSync.pushJson(cfg, token, STATE.data, commitMsg);
+    STATE.ghConfig = GitHubSync.saveConfig({
+      ...cfg,
+      lastPushAt: result.pushedAt,
+      lastCommitUrl: result.commitUrl,
+      lastCommitMsg: result.message
+    });
+    STATE.ghFeedback = {
+      type: 'success',
+      html: `Berhasil update <code>${esc(cfg.path)}</code> &amp; push ke <strong>${esc(cfg.owner)}/${esc(cfg.repo)}</strong> (${esc(cfg.branch)}).${result.commitUrl ? ` <a href="${esc(result.commitUrl)}" target="_blank" rel="noopener">Lihat Commit</a>` : ''}`
+    };
+    showToast(`Data JSON berhasil di-push ke ${cfg.branch}!`, 'success');
+  } catch (err) {
+    STATE.ghFeedback = { type: 'error', message: err.message };
+    showToast(err.message, 'error');
+    if (STATE.view !== 'json') setView('json');
+  } finally {
+    STATE.ghBusy = false;
+    if (quickBtn) {
+      quickBtn.disabled = false;
+      const lbl = quickBtn.querySelector('span');
+      if (lbl) lbl.textContent = 'Push GitHub';
+    }
+    if (STATE.view === 'json') renderCurrentView();
+  }
 }
 
 /* ========================
@@ -1746,6 +1985,7 @@ function handleNotarisFormSubmit(e) {
    ======================== */
 document.addEventListener('DOMContentLoaded', () => {
   STATE.data = Store.load();
+  STATE.ghConfig = GitHubSync.loadConfig();
   checkSession();
   renderAuthState();
 
@@ -1805,6 +2045,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
 
   // Topbar actions
+  document.getElementById('quick-push-btn').addEventListener('click', () => {
+    const token = GitHubSync.getToken();
+    executeGitHubPush(STATE.ghConfig, token);
+  });
   document.getElementById('quick-export-btn').addEventListener('click', () => {
     Store.exportToFile(STATE.data);
     showToast('File JSON cadangan berhasil diunduh.', 'success');
