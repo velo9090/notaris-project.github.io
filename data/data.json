@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T07:11:53.790Z",
+  "updatedAt": "2026-12-26T07:12:00.159Z",
   "ppat": [
     {
       "id": "ppat-my42grmb-9rpws",
@@ -11,7 +11,7 @@
       "lokasiObjek": "SHM 01123",
       "tanggalMasuk": "2026-12-26",
       "catatanAwal": "",
-      "tahap": "siap",
+      "tahap": "diproses",
       "berkasMasuk": [
         {
           "id": "pbb",
