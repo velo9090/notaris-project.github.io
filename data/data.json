@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T07:11:13.568Z",
+  "updatedAt": "2026-12-26T07:11:16.076Z",
   "ppat": [
     {
       "id": "ppat-my42xeqb-j4ncx",
@@ -92,7 +92,7 @@
       ],
       "proses": {
         "dispenda": {
-          "status": "proses",
+          "status": "selesai",
           "catatan": "",
           "updatedAt": "2026-12-26"
         },
