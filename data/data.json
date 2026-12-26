@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T07:10:08.431Z",
+  "updatedAt": "2026-12-26T07:10:36.095Z",
   "ppat": [
     {
       "id": "ppat-my42xeqb-j4ncx",
@@ -50,15 +50,15 @@
         {
           "id": "akta",
           "label": "Akta Balik Nama",
-          "checked": false,
-          "tanggal": "",
+          "checked": true,
+          "tanggal": "2026-12-26",
           "catatan": ""
         },
         {
           "id": "pbb_siap",
           "label": "PBB",
-          "checked": false,
-          "tanggal": "",
+          "checked": true,
+          "tanggal": "2026-12-26",
           "catatan": ""
         },
         {
