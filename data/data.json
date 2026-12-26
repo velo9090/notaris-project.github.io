@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T07:12:18.680Z",
+  "updatedAt": "2026-12-26T07:12:29.578Z",
   "ppat": [
     {
       "id": "ppat-my42grmb-9rpws",
@@ -749,7 +749,7 @@
       "lokasiObjek": "SHM No. 07788 / Ds. Mekarjaya",
       "tanggalMasuk": "2026-12-25",
       "catatanAwal": "Data contoh — client masih melengkapi foto KTP pihak kedua.",
-      "tahap": "masuk",
+      "tahap": "siap",
       "berkasMasuk": [
         {
           "id": "pbb",
