@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T07:12:03.233Z",
+  "updatedAt": "2026-12-26T07:12:18.680Z",
   "ppat": [
     {
       "id": "ppat-my42grmb-9rpws",
@@ -93,18 +93,18 @@
       "proses": {
         "dispenda": {
           "status": "proses",
-          "catatan": "",
-          "updatedAt": "2026-12-26"
+          "updatedAt": "2026-12-26",
+          "catatan": ""
         },
         "kpp": {
           "status": "menunggu",
-          "catatan": "",
-          "updatedAt": ""
+          "updatedAt": "2026-12-26",
+          "catatan": ""
         },
         "bpn": {
           "status": "menunggu",
-          "catatan": "",
-          "updatedAt": ""
+          "updatedAt": "2026-12-26",
+          "catatan": ""
         }
       },
       "pembayaran": {
