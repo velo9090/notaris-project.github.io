@@ -1,7 +1,243 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T00:00:00.000Z",
+  "updatedAt": "2026-12-26T06:56:57.451Z",
   "ppat": [
+    {
+      "id": "ppat-my42grmb-9rpws",
+      "namaClient": "larixe vardnice",
+      "keperluan": "Balik Nama",
+      "noHp": "08232232223",
+      "tanggalMasuk": "2026-12-26",
+      "noBerkas": "PPAT-2026-008",
+      "lokasiObjek": "SHM 01123",
+      "catatanAwal": "",
+      "tahap": "masuk",
+      "berkasMasuk": [
+        {
+          "id": "pbb",
+          "label": "Pajak PBB",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp1",
+          "label": "Foto KTP Pihak Pertama",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp2",
+          "label": "Foto KTP Pihak Kedua",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "sertifikat",
+          "label": "Sertifikat Tanah",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        }
+      ],
+      "berkasSiap": [
+        {
+          "id": "akta",
+          "label": "Akta Balik Nama",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "pbb_siap",
+          "label": "PBB",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "bphtb",
+          "label": "BPHTB",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "foto_ktp",
+          "label": "Foto KTP",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "surat_kuasa",
+          "label": "Surat Kuasa",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp_kuasa",
+          "label": "KTP Kuasa",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        }
+      ],
+      "proses": {
+        "dispenda": {
+          "status": "menunggu",
+          "catatan": "",
+          "updatedAt": ""
+        },
+        "kpp": {
+          "status": "menunggu",
+          "catatan": "",
+          "updatedAt": ""
+        },
+        "bpn": {
+          "status": "menunggu",
+          "catatan": "",
+          "updatedAt": ""
+        }
+      },
+      "pembayaran": {
+        "status": "belum_lunas",
+        "totalBiaya": 0,
+        "totalDibayar": 0,
+        "tanggalLunas": "",
+        "catatan": "",
+        "riwayat": []
+      }
+    },
+    {
+      "id": "ppat-my41gamz-7btr5",
+      "noBerkas": "PPAT-2026-007",
+      "namaClient": "locite dexmorine",
+      "noHp": "",
+      "keperluan": "Balik Nama",
+      "lokasiObjek": "SHM 01123",
+      "tanggalMasuk": "2026-12-26",
+      "catatanAwal": "",
+      "tahap": "selesai",
+      "berkasMasuk": [
+        {
+          "id": "pbb",
+          "label": "Pajak PBB",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp1",
+          "label": "Foto KTP Pihak Pertama",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp2",
+          "label": "Foto KTP Pihak Kedua",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "sertifikat",
+          "label": "Sertifikat Tanah",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        }
+      ],
+      "berkasSiap": [
+        {
+          "id": "akta",
+          "label": "Akta Balik Nama",
+          "checked": true,
+          "tanggal": "2026-12-26",
+          "catatan": ""
+        },
+        {
+          "id": "pbb_siap",
+          "label": "PBB",
+          "checked": true,
+          "tanggal": "2026-12-26",
+          "catatan": ""
+        },
+        {
+          "id": "bphtb",
+          "label": "BPHTB",
+          "checked": true,
+          "tanggal": "2026-12-26",
+          "catatan": ""
+        },
+        {
+          "id": "foto_ktp",
+          "label": "Foto KTP",
+          "checked": true,
+          "tanggal": "2026-12-26",
+          "catatan": ""
+        },
+        {
+          "id": "surat_kuasa",
+          "label": "Surat Kuasa",
+          "checked": true,
+          "tanggal": "2026-12-26",
+          "catatan": ""
+        },
+        {
+          "id": "ktp_kuasa",
+          "label": "KTP Kuasa",
+          "checked": true,
+          "tanggal": "2026-12-26",
+          "catatan": ""
+        }
+      ],
+      "proses": {
+        "dispenda": {
+          "status": "proses",
+          "catatan": "",
+          "updatedAt": "2026-12-26"
+        },
+        "kpp": {
+          "status": "menunggu",
+          "catatan": "",
+          "updatedAt": ""
+        },
+        "bpn": {
+          "status": "menunggu",
+          "catatan": "",
+          "updatedAt": ""
+        }
+      },
+      "pembayaran": {
+        "status": "sudah_dibayar",
+        "totalBiaya": 3000000,
+        "totalDibayar": 2000001,
+        "tanggalLunas": "",
+        "catatan": "",
+        "riwayat": [
+          {
+            "id": "pay-my41ntwh-irkxr",
+            "tanggal": "2026-12-26",
+            "jumlah": 2000001,
+            "metode": "Transfer Bank",
+            "catatan": ""
+          }
+        ]
+      }
+    },
     {
       "id": "ppat-demo-1",
       "noBerkas": "PPAT-2026-001",
@@ -13,23 +249,99 @@
       "catatanAwal": "Data contoh — transaksi jual beli tanah pekarangan.",
       "tahap": "selesai",
       "berkasMasuk": [
-        { "id": "pbb", "label": "Pajak PBB", "checked": true, "fileName": "SPPT_PBB_2026.pdf", "fileData": "", "catatan": "Lunas tahun 2026" },
-        { "id": "ktp1", "label": "Foto KTP Pihak Pertama", "checked": true, "fileName": "ktp_pihak_1.jpg", "fileData": "", "catatan": "Penjual lengkap" },
-        { "id": "ktp2", "label": "Foto KTP Pihak Kedua", "checked": true, "fileName": "ktp_pihak_2.jpg", "fileData": "", "catatan": "Pembeli lengkap" },
-        { "id": "sertifikat", "label": "Sertifikat Tanah", "checked": true, "fileName": "SHM_01234.pdf", "fileData": "", "catatan": "Asli sudah diterima" }
+        {
+          "id": "pbb",
+          "label": "Pajak PBB",
+          "checked": true,
+          "fileName": "SPPT_PBB_2026.pdf",
+          "fileData": "",
+          "catatan": "Lunas tahun 2026"
+        },
+        {
+          "id": "ktp1",
+          "label": "Foto KTP Pihak Pertama",
+          "checked": true,
+          "fileName": "ktp_pihak_1.jpg",
+          "fileData": "",
+          "catatan": "Penjual lengkap"
+        },
+        {
+          "id": "ktp2",
+          "label": "Foto KTP Pihak Kedua",
+          "checked": true,
+          "fileName": "ktp_pihak_2.jpg",
+          "fileData": "",
+          "catatan": "Pembeli lengkap"
+        },
+        {
+          "id": "sertifikat",
+          "label": "Sertifikat Tanah",
+          "checked": true,
+          "fileName": "SHM_01234.pdf",
+          "fileData": "",
+          "catatan": "Asli sudah diterima"
+        }
       ],
       "berkasSiap": [
-        { "id": "akta", "label": "Akta Balik Nama", "checked": true, "tanggal": "2026-12-12", "catatan": "Ditandatangani kedua pihak" },
-        { "id": "pbb_siap", "label": "PBB", "checked": true, "tanggal": "2026-12-12", "catatan": "" },
-        { "id": "bphtb", "label": "BPHTB", "checked": true, "tanggal": "2026-12-13", "catatan": "NTPD terlampir" },
-        { "id": "foto_ktp", "label": "Foto KTP", "checked": true, "tanggal": "2026-12-12", "catatan": "" },
-        { "id": "surat_kuasa", "label": "Surat Kuasa", "checked": true, "tanggal": "2026-12-12", "catatan": "" },
-        { "id": "ktp_kuasa", "label": "KTP Kuasa", "checked": true, "tanggal": "2026-12-12", "catatan": "" }
+        {
+          "id": "akta",
+          "label": "Akta Balik Nama",
+          "checked": true,
+          "tanggal": "2026-12-12",
+          "catatan": "Ditandatangani kedua pihak"
+        },
+        {
+          "id": "pbb_siap",
+          "label": "PBB",
+          "checked": true,
+          "tanggal": "2026-12-12",
+          "catatan": ""
+        },
+        {
+          "id": "bphtb",
+          "label": "BPHTB",
+          "checked": true,
+          "tanggal": "2026-12-13",
+          "catatan": "NTPD terlampir"
+        },
+        {
+          "id": "foto_ktp",
+          "label": "Foto KTP",
+          "checked": true,
+          "tanggal": "2026-12-12",
+          "catatan": ""
+        },
+        {
+          "id": "surat_kuasa",
+          "label": "Surat Kuasa",
+          "checked": true,
+          "tanggal": "2026-12-12",
+          "catatan": ""
+        },
+        {
+          "id": "ktp_kuasa",
+          "label": "KTP Kuasa",
+          "checked": true,
+          "tanggal": "2026-12-12",
+          "catatan": ""
+        }
       ],
       "proses": {
-        "dispenda": { "status": "selesai", "catatan": "Validasi BPHTB disetujui.", "updatedAt": "2026-12-15" },
-        "kpp": { "status": "selesai", "catatan": "SSP PPh final terverifikasi.", "updatedAt": "2026-12-18" },
-        "bpn": { "status": "selesai", "catatan": "Sertifikat selesai balik nama.", "updatedAt": "2026-12-23" }
+        "dispenda": {
+          "status": "selesai",
+          "catatan": "Validasi BPHTB disetujui.",
+          "updatedAt": "2026-12-15"
+        },
+        "kpp": {
+          "status": "selesai",
+          "catatan": "SSP PPh final terverifikasi.",
+          "updatedAt": "2026-12-18"
+        },
+        "bpn": {
+          "status": "selesai",
+          "catatan": "Sertifikat selesai balik nama.",
+          "updatedAt": "2026-12-23"
+        }
       },
       "pembayaran": {
         "status": "sudah_dibayar",
@@ -38,9 +350,508 @@
         "tanggalLunas": "",
         "catatan": "Sisa pembayaran saat pengambilan sertifikat asli.",
         "riwayat": [
-          { "id": "pay-demo-1", "tanggal": "2026-12-10", "jumlah": 3000000, "metode": "Transfer Bank", "catatan": "DP Awal" },
-          { "id": "pay-demo-2", "tanggal": "2026-12-18", "jumlah": 2000000, "metode": "Tunai", "catatan": "Termin kedua" }
+          {
+            "id": "pay-demo-1",
+            "tanggal": "2026-12-10",
+            "jumlah": 3000000,
+            "metode": "Transfer Bank",
+            "catatan": "DP Awal"
+          },
+          {
+            "id": "pay-demo-2",
+            "tanggal": "2026-12-18",
+            "jumlah": 2000000,
+            "metode": "Tunai",
+            "catatan": "Termin kedua"
+          }
         ]
+      }
+    },
+    {
+      "id": "ppat-demo-2",
+      "noBerkas": "PPAT-2026-002",
+      "namaClient": "Siti Aminah",
+      "noHp": "081398765432",
+      "keperluan": "Hibah",
+      "lokasiObjek": "SHM No. 04567 / Kec. Coblong",
+      "tanggalMasuk": "2026-12-14",
+      "catatanAwal": "Data contoh — hibah tanah dari orang tua ke anak.",
+      "tahap": "diproses",
+      "berkasMasuk": [
+        {
+          "id": "pbb",
+          "label": "Pajak PBB",
+          "checked": true,
+          "fileName": "pbb_siti.pdf",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp1",
+          "label": "Foto KTP Pihak Pertama",
+          "checked": true,
+          "fileName": "ktp_pemberi_hibah.jpg",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp2",
+          "label": "Foto KTP Pihak Kedua",
+          "checked": true,
+          "fileName": "ktp_penerima_hibah.jpg",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "sertifikat",
+          "label": "Sertifikat Tanah",
+          "checked": true,
+          "fileName": "shm_04567.pdf",
+          "fileData": "",
+          "catatan": ""
+        }
+      ],
+      "berkasSiap": [
+        {
+          "id": "akta",
+          "label": "Akta Balik Nama",
+          "checked": true,
+          "tanggal": "2026-12-16",
+          "catatan": "Draft Akta Hibah siap"
+        },
+        {
+          "id": "pbb_siap",
+          "label": "PBB",
+          "checked": true,
+          "tanggal": "2026-12-16",
+          "catatan": ""
+        },
+        {
+          "id": "bphtb",
+          "label": "BPHTB",
+          "checked": true,
+          "tanggal": "2026-12-17",
+          "catatan": "Menunggu validasi"
+        },
+        {
+          "id": "foto_ktp",
+          "label": "Foto KTP",
+          "checked": true,
+          "tanggal": "2026-12-16",
+          "catatan": ""
+        },
+        {
+          "id": "surat_kuasa",
+          "label": "Surat Kuasa",
+          "checked": true,
+          "tanggal": "2026-12-16",
+          "catatan": ""
+        },
+        {
+          "id": "ktp_kuasa",
+          "label": "KTP Kuasa",
+          "checked": true,
+          "tanggal": "2026-12-16",
+          "catatan": ""
+        }
+      ],
+      "proses": {
+        "dispenda": {
+          "status": "selesai",
+          "catatan": "Verifikasi NJOP dan nilai hibah selesai.",
+          "updatedAt": "2026-12-19"
+        },
+        "kpp": {
+          "status": "proses",
+          "catatan": "Sedang diajukan surat keterangan bebas PPh (SKB).",
+          "updatedAt": "2026-12-22"
+        },
+        "bpn": {
+          "status": "menunggu",
+          "catatan": "Menunggu hasil dari KPP.",
+          "updatedAt": ""
+        }
+      },
+      "pembayaran": {
+        "status": "sudah_dibayar",
+        "totalBiaya": 5000000,
+        "totalDibayar": 2000000,
+        "tanggalLunas": "",
+        "catatan": "DP sudah diterima.",
+        "riwayat": [
+          {
+            "id": "pay-demo-3",
+            "tanggal": "2026-12-14",
+            "jumlah": 2000000,
+            "metode": "Transfer Bank",
+            "catatan": "Uang muka"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ppat-demo-3",
+      "noBerkas": "PPAT-2026-003",
+      "namaClient": "Hendra Wijaya",
+      "noHp": "085611223344",
+      "keperluan": "Balik Nama",
+      "lokasiObjek": "SHGB No. 00891 / Perum Griya Asri",
+      "tanggalMasuk": "2026-12-21",
+      "catatanAwal": "Data contoh — menunggu tanda tangan surat kuasa.",
+      "tahap": "selesai",
+      "berkasMasuk": [
+        {
+          "id": "pbb",
+          "label": "Pajak PBB",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp1",
+          "label": "Foto KTP Pihak Pertama",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp2",
+          "label": "Foto KTP Pihak Kedua",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "sertifikat",
+          "label": "Sertifikat Tanah",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        }
+      ],
+      "berkasSiap": [
+        {
+          "id": "akta",
+          "label": "Akta Balik Nama",
+          "checked": true,
+          "tanggal": "2026-12-23",
+          "catatan": ""
+        },
+        {
+          "id": "pbb_siap",
+          "label": "PBB",
+          "checked": true,
+          "tanggal": "2026-12-23",
+          "catatan": ""
+        },
+        {
+          "id": "bphtb",
+          "label": "BPHTB",
+          "checked": true,
+          "tanggal": "2026-12-26",
+          "catatan": "Menunggu kode billing"
+        },
+        {
+          "id": "foto_ktp",
+          "label": "Foto KTP",
+          "checked": true,
+          "tanggal": "2026-12-23",
+          "catatan": ""
+        },
+        {
+          "id": "surat_kuasa",
+          "label": "Surat Kuasa",
+          "checked": true,
+          "tanggal": "2026-12-26",
+          "catatan": "Jadwal TTD besok"
+        },
+        {
+          "id": "ktp_kuasa",
+          "label": "KTP Kuasa",
+          "checked": true,
+          "tanggal": "2026-12-23",
+          "catatan": ""
+        }
+      ],
+      "proses": {
+        "dispenda": {
+          "status": "proses",
+          "catatan": "",
+          "updatedAt": "2026-12-26"
+        },
+        "kpp": {
+          "status": "menunggu",
+          "catatan": "",
+          "updatedAt": ""
+        },
+        "bpn": {
+          "status": "menunggu",
+          "catatan": "",
+          "updatedAt": ""
+        }
+      },
+      "pembayaran": {
+        "status": "sudah_dibayar",
+        "totalBiaya": 3000000,
+        "totalDibayar": 1500001,
+        "tanggalLunas": "",
+        "catatan": "",
+        "riwayat": [
+          {
+            "id": "pay-my41lkez-a5p11",
+            "tanggal": "2026-12-26",
+            "jumlah": 1500001,
+            "metode": "Transfer Bank",
+            "catatan": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "ppat-demo-4",
+      "noBerkas": "PPAT-2026-004",
+      "namaClient": "Dewi Lestari",
+      "noHp": "082144556677",
+      "keperluan": "Hibah",
+      "lokasiObjek": "SHM No. 02345 / Jl. Melati No. 8",
+      "tanggalMasuk": "2026-12-01",
+      "catatanAwal": "Data contoh — sudah selesai dan lunas.",
+      "tahap": "selesai",
+      "berkasMasuk": [
+        {
+          "id": "pbb",
+          "label": "Pajak PBB",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp1",
+          "label": "Foto KTP Pihak Pertama",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp2",
+          "label": "Foto KTP Pihak Kedua",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "sertifikat",
+          "label": "Sertifikat Tanah",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        }
+      ],
+      "berkasSiap": [
+        {
+          "id": "akta",
+          "label": "Akta Balik Nama",
+          "checked": true,
+          "tanggal": "2026-12-03",
+          "catatan": ""
+        },
+        {
+          "id": "pbb_siap",
+          "label": "PBB",
+          "checked": true,
+          "tanggal": "2026-12-03",
+          "catatan": ""
+        },
+        {
+          "id": "bphtb",
+          "label": "BPHTB",
+          "checked": true,
+          "tanggal": "2026-12-04",
+          "catatan": ""
+        },
+        {
+          "id": "foto_ktp",
+          "label": "Foto KTP",
+          "checked": true,
+          "tanggal": "2026-12-03",
+          "catatan": ""
+        },
+        {
+          "id": "surat_kuasa",
+          "label": "Surat Kuasa",
+          "checked": true,
+          "tanggal": "2026-12-03",
+          "catatan": ""
+        },
+        {
+          "id": "ktp_kuasa",
+          "label": "KTP Kuasa",
+          "checked": true,
+          "tanggal": "2026-12-03",
+          "catatan": ""
+        }
+      ],
+      "proses": {
+        "dispenda": {
+          "status": "selesai",
+          "catatan": "Selesai tepat waktu.",
+          "updatedAt": "2026-12-06"
+        },
+        "kpp": {
+          "status": "selesai",
+          "catatan": "Tervalidasi.",
+          "updatedAt": "2026-12-09"
+        },
+        "bpn": {
+          "status": "selesai",
+          "catatan": "Sertifikat sudah diserahkan ke client.",
+          "updatedAt": "2026-12-16"
+        }
+      },
+      "pembayaran": {
+        "status": "lunas",
+        "totalBiaya": 4500000,
+        "totalDibayar": 4500000,
+        "tanggalLunas": "2026-12-16",
+        "catatan": "Lunas seluruhnya via transfer.",
+        "riwayat": [
+          {
+            "id": "pay-demo-4",
+            "tanggal": "2026-12-01",
+            "jumlah": 2000000,
+            "metode": "Transfer Bank",
+            "catatan": "DP Awal"
+          },
+          {
+            "id": "pay-demo-5",
+            "tanggal": "2026-12-16",
+            "jumlah": 2500000,
+            "metode": "Transfer Bank",
+            "catatan": "Pelunasan"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ppat-demo-5",
+      "noBerkas": "PPAT-2026-005",
+      "namaClient": "Agus Setiawan",
+      "noHp": "087712349876",
+      "keperluan": "Balik Nama",
+      "lokasiObjek": "SHM No. 07788 / Ds. Mekarjaya",
+      "tanggalMasuk": "2026-12-25",
+      "catatanAwal": "Data contoh — client masih melengkapi foto KTP pihak kedua.",
+      "tahap": "masuk",
+      "berkasMasuk": [
+        {
+          "id": "pbb",
+          "label": "Pajak PBB",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp1",
+          "label": "Foto KTP Pihak Pertama",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp2",
+          "label": "Foto KTP Pihak Kedua",
+          "checked": false,
+          "fileName": "",
+          "fileData": "",
+          "catatan": "Akan dikirim via WA"
+        },
+        {
+          "id": "sertifikat",
+          "label": "Sertifikat Tanah",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        }
+      ],
+      "berkasSiap": [
+        {
+          "id": "akta",
+          "label": "Akta Balik Nama",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "pbb_siap",
+          "label": "PBB",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "bphtb",
+          "label": "BPHTB",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "foto_ktp",
+          "label": "Foto KTP",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "surat_kuasa",
+          "label": "Surat Kuasa",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp_kuasa",
+          "label": "KTP Kuasa",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        }
+      ],
+      "proses": {
+        "dispenda": {
+          "status": "menunggu",
+          "catatan": "",
+          "updatedAt": ""
+        },
+        "kpp": {
+          "status": "menunggu",
+          "catatan": "",
+          "updatedAt": ""
+        },
+        "bpn": {
+          "status": "menunggu",
+          "catatan": "",
+          "updatedAt": ""
+        }
+      },
+      "pembayaran": {
+        "status": "belum_lunas",
+        "totalBiaya": 0,
+        "totalDibayar": 0,
+        "tanggalLunas": "",
+        "catatan": "",
+        "riwayat": []
       }
     }
   ],
@@ -54,6 +865,16 @@
       "tanggalMasuk": "2026-12-20",
       "noHp": "081987654321",
       "catatan": "Data contoh — menunggu SK Kemenkumham."
+    },
+    {
+      "id": "not-demo-2",
+      "noBerkas": "NOT-2026-002",
+      "namaClient": "CV Karya Mandiri",
+      "jenisAkta": "Perubahan Akta",
+      "status": "Drafting",
+      "tanggalMasuk": "2026-12-24",
+      "noHp": "085233445566",
+      "catatan": "Data contoh — perubahan susunan direksi."
     }
   ]
 }
