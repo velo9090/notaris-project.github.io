@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T07:11:41.678Z",
+  "updatedAt": "2026-12-26T07:11:47.447Z",
   "ppat": [
     {
       "id": "ppat-my42grmb-9rpws",
@@ -11,7 +11,7 @@
       "lokasiObjek": "SHM 01123",
       "tanggalMasuk": "2026-12-26",
       "catatanAwal": "",
-      "tahap": "masuk",
+      "tahap": "siap",
       "berkasMasuk": [
         {
           "id": "pbb",
@@ -50,8 +50,8 @@
         {
           "id": "akta",
           "label": "Akta Balik Nama",
-          "checked": false,
-          "tanggal": "",
+          "checked": true,
+          "tanggal": "2026-12-26",
           "catatan": ""
         },
         {
