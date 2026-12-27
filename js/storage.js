@@ -1,10 +1,40 @@
 /* ==========================================================
-   SiNotaris & PPAT — JSON Storage & Schema Layer
+   SiNotaris & PPAT — Modular Split JSON Storage & Sync Layer
    ========================================================== */
 
-const STORAGE_KEY = 'sinotaris_ppat_json_v1';
+const LEGACY_STORAGE_KEY = 'sinotaris_ppat_json_v1';
 const SESSION_KEY = 'sinotaris_session_v1';
 const THEME_KEY = 'sinotaris_theme_v1';
+const SYNC_CHANNEL_NAME = 'sinotaris_sync_v2';
+
+const SLICE_STORAGE_KEYS = {
+  meta: 'sinotaris_v2_meta',
+  ppat_masuk: 'sinotaris_v2_ppat_masuk',
+  ppat_siap: 'sinotaris_v2_ppat_siap',
+  ppat_diproses: 'sinotaris_v2_ppat_diproses',
+  ppat_selesai: 'sinotaris_v2_ppat_selesai',
+  pembayaran: 'sinotaris_v2_pembayaran',
+  notaris: 'sinotaris_v2_notaris'
+};
+
+const DATA_SLICE_NAMES = [
+  'ppat_masuk',
+  'ppat_siap',
+  'ppat_diproses',
+  'ppat_selesai',
+  'pembayaran',
+  'notaris'
+];
+
+const SLICE_PATHS = {
+  meta: 'data/meta.json',
+  ppat_masuk: 'data/ppat-masuk.json',
+  ppat_siap: 'data/ppat-siap.json',
+  ppat_diproses: 'data/ppat-diproses.json',
+  ppat_selesai: 'data/ppat-selesai.json',
+  pembayaran: 'data/pembayaran.json',
+  notaris: 'data/notaris.json'
+};
 
 const DEFAULT_BERKAS_MASUK = [
   { id: 'pbb', label: 'Pajak PBB' },
@@ -26,12 +56,22 @@ const DEFAULT_BERKAS_SIAP = [
 function todayISO() {
   const d = new Date();
   const off = d.getTimezoneOffset();
-  const local = new Date(d.getTime() - off * 60000);
-  return local.toISOString().slice(0, 10);
+  return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
+}
+
+function nowISO() {
+  return new Date().toISOString();
 }
 
 function makeId(prefix = 'id') {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function stageToSlice(tahap) {
+  if (tahap === 'siap') return 'ppat_siap';
+  if (tahap === 'diproses') return 'ppat_diproses';
+  if (tahap === 'selesai') return 'ppat_selesai';
+  return 'ppat_masuk';
 }
 
 function createDefaultMasukItems() {
@@ -54,6 +94,55 @@ function createDefaultSiapItems() {
     tanggal: '',
     catatan: ''
   }));
+}
+
+function createDefaultProses() {
+  return {
+    dispenda: { status: 'menunggu', catatan: '', updatedAt: '' },
+    kpp: { status: 'menunggu', catatan: '', updatedAt: '' },
+    bpn: { status: 'menunggu', catatan: '', updatedAt: '' }
+  };
+}
+
+function createDefaultPembayaran() {
+  return {
+    status: 'belum_lunas', // otomatis: 'belum_lunas' | 'sudah_dibayar' | 'lunas'
+    totalBiaya: 0,
+    totalDibayar: 0,
+    tanggalLunas: '',
+    catatan: '',
+    riwayat: []
+  };
+}
+
+/* Status pembayaran 100% OTOMATIS berdasarkan nominal:
+   - Belum dibayar (totalDibayar === 0) => belum_lunas
+   - Sudah dibayar sebagian (totalDibayar > 0 && (totalBiaya === 0 || totalDibayar < totalBiaya)) => sudah_dibayar
+   - Sudah dibayar semua (totalBiaya > 0 && totalDibayar >= totalBiaya) => lunas
+*/
+function computePayment(recordOrPay) {
+  const p = recordOrPay && recordOrPay.pembayaran
+    ? recordOrPay.pembayaran
+    : (recordOrPay && typeof recordOrPay === 'object' && 'totalBiaya' in recordOrPay
+        ? recordOrPay
+        : createDefaultPembayaran());
+
+  const totalBiaya = Math.max(0, Number(p.totalBiaya) || 0);
+  const riwayat = Array.isArray(p.riwayat) ? p.riwayat : [];
+  const sumRiwayat = riwayat.reduce((acc, r) => acc + Math.max(0, Number(r.jumlah) || 0), 0);
+  const totalDibayar = riwayat.length > 0 ? sumRiwayat : Math.max(0, Number(p.totalDibayar) || 0);
+  const sisa = Math.max(0, totalBiaya - totalDibayar);
+
+  let status = 'belum_lunas';
+  if (totalDibayar <= 0) {
+    status = 'belum_lunas';
+  } else if (totalBiaya > 0 && totalDibayar >= totalBiaya) {
+    status = 'lunas';
+  } else {
+    status = 'sudah_dibayar';
+  }
+
+  return { totalBiaya, totalDibayar, sisa, status, riwayat };
 }
 
 function formatSertifikat(sertifikat) {
@@ -94,257 +183,6 @@ function parseLokasiObjek(lokasiStr) {
   return { jenis: 'SHM', jenisCustom: '', nomor: raw, kelurahan: '' };
 }
 
-function createDefaultProses() {
-  return {
-    dispenda: { status: 'menunggu', catatan: '', updatedAt: '' },
-    kpp: { status: 'menunggu', catatan: '', updatedAt: '' },
-    bpn: { status: 'menunggu', catatan: '', updatedAt: '' }
-  };
-}
-
-function createDefaultPembayaran() {
-  return {
-    status: 'belum_lunas', // 'belum_lunas' | 'sudah_dibayar' | 'lunas'
-    totalBiaya: 0,
-    totalDibayar: 0,
-    tanggalLunas: '',
-    catatan: '',
-    riwayat: []
-  };
-}
-
-function computePayment(record) {
-  const p = record && record.pembayaran ? record.pembayaran : createDefaultPembayaran();
-  const totalBiaya = Math.max(0, Number(p.totalBiaya) || 0);
-  const riwayat = Array.isArray(p.riwayat) ? p.riwayat : [];
-  const sumRiwayat = riwayat.reduce((acc, r) => acc + Math.max(0, Number(r.jumlah) || 0), 0);
-  const totalDibayar = riwayat.length > 0 ? sumRiwayat : Math.max(0, Number(p.totalDibayar) || 0);
-  const sisa = Math.max(0, totalBiaya - totalDibayar);
-
-  let status = p.status || 'belum_lunas';
-  if (totalBiaya > 0 && sisa === 0) {
-    status = 'lunas';
-  } else if (status !== 'lunas' && totalDibayar > 0) {
-    status = 'sudah_dibayar';
-  } else if (status === 'sudah_dibayar' && totalDibayar === 0) {
-    status = 'belum_lunas';
-  }
-
-  return { totalBiaya, totalDibayar, sisa, status, riwayat };
-}
-
-function createSeedData() {
-  return {
-    version: 1,
-    updatedAt: new Date().toISOString(),
-    ppat: [
-      {
-        id: 'ppat-demo-1',
-        noBerkas: 'PPAT-2026-001',
-        namaClient: 'Budi Santoso',
-        noHp: '081234567890',
-        keperluan: 'Balik Nama',
-        lokasiObjek: 'SHM No. 01234 / Kel. Sukamaju',
-        tanggalMasuk: '2026-12-10',
-        catatanAwal: 'Data contoh — transaksi jual beli tanah pekarangan.',
-        tahap: 'selesai',
-        berkasMasuk: [
-          { id: 'pbb', label: 'Pajak PBB', checked: true, fileName: 'SPPT_PBB_2026.pdf', fileData: '', catatan: 'Lunas tahun 2026' },
-          { id: 'ktp1', label: 'Foto KTP Pihak Pertama', checked: true, fileName: 'ktp_pihak_1.jpg', fileData: '', catatan: 'Penjual lengkap' },
-          { id: 'ktp2', label: 'Foto KTP Pihak Kedua', checked: true, fileName: 'ktp_pihak_2.jpg', fileData: '', catatan: 'Pembeli lengkap' },
-          { id: 'sertifikat', label: 'Sertifikat Tanah', checked: true, fileName: 'SHM_01234.pdf', fileData: '', catatan: 'Asli sudah diterima' }
-        ],
-        berkasSiap: [
-          { id: 'akta', label: 'Akta Balik Nama', checked: true, tanggal: '2026-12-12', catatan: 'Ditandatangani kedua pihak' },
-          { id: 'pbb_siap', label: 'PBB', checked: true, tanggal: '2026-12-12', catatan: '' },
-          { id: 'bphtb', label: 'BPHTB', checked: true, tanggal: '2026-12-13', catatan: 'NTPD terlampir' },
-          { id: 'foto_ktp', label: 'Foto KTP', checked: true, tanggal: '2026-12-12', catatan: '' },
-          { id: 'surat_kuasa', label: 'Surat Kuasa', checked: true, tanggal: '2026-12-12', catatan: '' },
-          { id: 'ktp_kuasa', label: 'KTP Kuasa', checked: true, tanggal: '2026-12-12', catatan: '' }
-        ],
-        proses: {
-          dispenda: { status: 'selesai', catatan: 'Validasi BPHTB disetujui.', updatedAt: '2026-12-15' },
-          kpp: { status: 'selesai', catatan: 'SSP PPh final terverifikasi.', updatedAt: '2026-12-18' },
-          bpn: { status: 'selesai', catatan: 'Sertifikat selesai balik nama.', updatedAt: '2026-12-23' }
-        },
-        pembayaran: {
-          status: 'sudah_dibayar',
-          totalBiaya: 7500000,
-          totalDibayar: 5000000,
-          tanggalLunas: '',
-          catatan: 'Sisa pembayaran saat pengambilan sertifikat asli.',
-          riwayat: [
-            { id: 'pay-demo-1', tanggal: '2026-12-10', jumlah: 3000000, metode: 'Transfer Bank', catatan: 'DP Awal' },
-            { id: 'pay-demo-2', tanggal: '2026-12-18', jumlah: 2000000, metode: 'Tunai', catatan: 'Termin kedua' }
-          ]
-        }
-      },
-      {
-        id: 'ppat-demo-2',
-        noBerkas: 'PPAT-2026-002',
-        namaClient: 'Siti Aminah',
-        noHp: '081398765432',
-        keperluan: 'Hibah',
-        lokasiObjek: 'SHM No. 04567 / Kec. Coblong',
-        tanggalMasuk: '2026-12-14',
-        catatanAwal: 'Data contoh — hibah tanah dari orang tua ke anak.',
-        tahap: 'diproses',
-        berkasMasuk: [
-          { id: 'pbb', label: 'Pajak PBB', checked: true, fileName: 'pbb_siti.pdf', fileData: '', catatan: '' },
-          { id: 'ktp1', label: 'Foto KTP Pihak Pertama', checked: true, fileName: 'ktp_pemberi_hibah.jpg', fileData: '', catatan: '' },
-          { id: 'ktp2', label: 'Foto KTP Pihak Kedua', checked: true, fileName: 'ktp_penerima_hibah.jpg', fileData: '', catatan: '' },
-          { id: 'sertifikat', label: 'Sertifikat Tanah', checked: true, fileName: 'shm_04567.pdf', fileData: '', catatan: '' }
-        ],
-        berkasSiap: [
-          { id: 'akta', label: 'Akta Balik Nama', checked: true, tanggal: '2026-12-16', catatan: 'Draft Akta Hibah siap' },
-          { id: 'pbb_siap', label: 'PBB', checked: true, tanggal: '2026-12-16', catatan: '' },
-          { id: 'bphtb', label: 'BPHTB', checked: true, tanggal: '2026-12-17', catatan: 'Menunggu validasi' },
-          { id: 'foto_ktp', label: 'Foto KTP', checked: true, tanggal: '2026-12-16', catatan: '' },
-          { id: 'surat_kuasa', label: 'Surat Kuasa', checked: true, tanggal: '2026-12-16', catatan: '' },
-          { id: 'ktp_kuasa', label: 'KTP Kuasa', checked: true, tanggal: '2026-12-16', catatan: '' }
-        ],
-        proses: {
-          dispenda: { status: 'selesai', catatan: 'Verifikasi NJOP dan nilai hibah selesai.', updatedAt: '2026-12-19' },
-          kpp: { status: 'proses', catatan: 'Sedang diajukan surat keterangan bebas PPh (SKB).', updatedAt: '2026-12-22' },
-          bpn: { status: 'menunggu', catatan: 'Menunggu hasil dari KPP.', updatedAt: '' }
-        },
-        pembayaran: {
-          status: 'sudah_dibayar',
-          totalBiaya: 5000000,
-          totalDibayar: 2000000,
-          tanggalLunas: '',
-          catatan: 'DP sudah diterima.',
-          riwayat: [
-            { id: 'pay-demo-3', tanggal: '2026-12-14', jumlah: 2000000, metode: 'Transfer Bank', catatan: 'Uang muka' }
-          ]
-        }
-      },
-      {
-        id: 'ppat-demo-3',
-        noBerkas: 'PPAT-2026-003',
-        namaClient: 'Hendra Wijaya',
-        noHp: '085611223344',
-        keperluan: 'Balik Nama',
-        lokasiObjek: 'SHGB No. 00891 / Perum Griya Asri',
-        tanggalMasuk: '2026-12-21',
-        catatanAwal: 'Data contoh — menunggu tanda tangan surat kuasa.',
-        tahap: 'siap',
-        berkasMasuk: [
-          { id: 'pbb', label: 'Pajak PBB', checked: true, fileName: '', fileData: '', catatan: '' },
-          { id: 'ktp1', label: 'Foto KTP Pihak Pertama', checked: true, fileName: '', fileData: '', catatan: '' },
-          { id: 'ktp2', label: 'Foto KTP Pihak Kedua', checked: true, fileName: '', fileData: '', catatan: '' },
-          { id: 'sertifikat', label: 'Sertifikat Tanah', checked: true, fileName: '', fileData: '', catatan: '' }
-        ],
-        berkasSiap: [
-          { id: 'akta', label: 'Akta Balik Nama', checked: true, tanggal: '2026-12-23', catatan: '' },
-          { id: 'pbb_siap', label: 'PBB', checked: true, tanggal: '2026-12-23', catatan: '' },
-          { id: 'bphtb', label: 'BPHTB', checked: false, tanggal: '', catatan: 'Menunggu kode billing' },
-          { id: 'foto_ktp', label: 'Foto KTP', checked: true, tanggal: '2026-12-23', catatan: '' },
-          { id: 'surat_kuasa', label: 'Surat Kuasa', checked: false, tanggal: '', catatan: 'Jadwal TTD besok' },
-          { id: 'ktp_kuasa', label: 'KTP Kuasa', checked: true, tanggal: '2026-12-23', catatan: '' }
-        ],
-        proses: createDefaultProses(),
-        pembayaran: createDefaultPembayaran()
-      },
-      {
-        id: 'ppat-demo-4',
-        noBerkas: 'PPAT-2026-004',
-        namaClient: 'Dewi Lestari',
-        noHp: '082144556677',
-        keperluan: 'Hibah',
-        lokasiObjek: 'SHM No. 02345 / Jl. Melati No. 8',
-        tanggalMasuk: '2026-12-01',
-        catatanAwal: 'Data contoh — sudah selesai dan lunas.',
-        tahap: 'selesai',
-        berkasMasuk: [
-          { id: 'pbb', label: 'Pajak PBB', checked: true, fileName: '', fileData: '', catatan: '' },
-          { id: 'ktp1', label: 'Foto KTP Pihak Pertama', checked: true, fileName: '', fileData: '', catatan: '' },
-          { id: 'ktp2', label: 'Foto KTP Pihak Kedua', checked: true, fileName: '', fileData: '', catatan: '' },
-          { id: 'sertifikat', label: 'Sertifikat Tanah', checked: true, fileName: '', fileData: '', catatan: '' }
-        ],
-        berkasSiap: [
-          { id: 'akta', label: 'Akta Balik Nama', checked: true, tanggal: '2026-12-03', catatan: '' },
-          { id: 'pbb_siap', label: 'PBB', checked: true, tanggal: '2026-12-03', catatan: '' },
-          { id: 'bphtb', label: 'BPHTB', checked: true, tanggal: '2026-12-04', catatan: '' },
-          { id: 'foto_ktp', label: 'Foto KTP', checked: true, tanggal: '2026-12-03', catatan: '' },
-          { id: 'surat_kuasa', label: 'Surat Kuasa', checked: true, tanggal: '2026-12-03', catatan: '' },
-          { id: 'ktp_kuasa', label: 'KTP Kuasa', checked: true, tanggal: '2026-12-03', catatan: '' }
-        ],
-        proses: {
-          dispenda: { status: 'selesai', catatan: 'Selesai tepat waktu.', updatedAt: '2026-12-06' },
-          kpp: { status: 'selesai', catatan: 'Tervalidasi.', updatedAt: '2026-12-09' },
-          bpn: { status: 'selesai', catatan: 'Sertifikat sudah diserahkan ke client.', updatedAt: '2026-12-16' }
-        },
-        pembayaran: {
-          status: 'lunas',
-          totalBiaya: 4500000,
-          totalDibayar: 4500000,
-          tanggalLunas: '2026-12-16',
-          catatan: 'Lunas seluruhnya via transfer.',
-          riwayat: [
-            { id: 'pay-demo-4', tanggal: '2026-12-01', jumlah: 2000000, metode: 'Transfer Bank', catatan: 'DP Awal' },
-            { id: 'pay-demo-5', tanggal: '2026-12-16', jumlah: 2500000, metode: 'Transfer Bank', catatan: 'Pelunasan' }
-          ]
-        }
-      },
-      {
-        id: 'ppat-demo-5',
-        noBerkas: 'PPAT-2026-005',
-        namaClient: 'Agus Setiawan',
-        noHp: '087712349876',
-        keperluan: 'Balik Nama',
-        lokasiObjek: 'SHM No. 07788 / Ds. Mekarjaya',
-        tanggalMasuk: '2026-12-25',
-        catatanAwal: 'Data contoh — client masih melengkapi foto KTP pihak kedua.',
-        tahap: 'masuk',
-        berkasMasuk: [
-          { id: 'pbb', label: 'Pajak PBB', checked: true, fileName: '', fileData: '', catatan: '' },
-          { id: 'ktp1', label: 'Foto KTP Pihak Pertama', checked: true, fileName: '', fileData: '', catatan: '' },
-          { id: 'ktp2', label: 'Foto KTP Pihak Kedua', checked: false, fileName: '', fileData: '', catatan: 'Akan dikirim via WA' },
-          { id: 'sertifikat', label: 'Sertifikat Tanah', checked: true, fileName: '', fileData: '', catatan: '' }
-        ],
-        berkasSiap: createDefaultSiapItems(),
-        proses: createDefaultProses(),
-        pembayaran: createDefaultPembayaran()
-      }
-    ],
-    notaris: [
-      {
-        id: 'not-demo-1',
-        noBerkas: 'NOT-2026-001',
-        namaClient: 'PT Maju Sejahtera',
-        jenisAkta: 'Pendirian PT / CV',
-        status: 'Proses AHU / Instansi',
-        tanggalMasuk: '2026-12-20',
-        noHp: '081987654321',
-        catatan: 'Data contoh — menunggu SK Kemenkumham.'
-      },
-      {
-        id: 'not-demo-2',
-        noBerkas: 'NOT-2026-002',
-        namaClient: 'CV Karya Mandiri',
-        jenisAkta: 'Perubahan Akta',
-        status: 'Drafting',
-        tanggalMasuk: '2026-12-24',
-        noHp: '085233445566',
-        catatan: 'Data contoh — perubahan susunan direksi.'
-      }
-    ]
-  };
-}
-
-function normalizeStore(raw) {
-  if (!raw || typeof raw !== 'object') return createSeedData();
-  const ppat = Array.isArray(raw.ppat) ? raw.ppat.map(normalizePpatRecord) : [];
-  const notaris = Array.isArray(raw.notaris) ? raw.notaris : [];
-  return {
-    version: 1,
-    updatedAt: raw.updatedAt || new Date().toISOString(),
-    ppat,
-    notaris
-  };
-}
-
 function allProcessStepsDone(record) {
   if (!record || !record.proses) return false;
   return (
@@ -354,7 +192,7 @@ function allProcessStepsDone(record) {
   );
 }
 
-function normalizePpatRecord(r) {
+function normalizePpatRecord(r, payOverride = null) {
   const masuk = Array.isArray(r.berkasMasuk) && r.berkasMasuk.length ? r.berkasMasuk : createDefaultMasukItems();
   const rawSiap = Array.isArray(r.berkasSiap) && r.berkasSiap.length ? r.berkasSiap : createDefaultSiapItems();
   const defaultInstansiMap = DEFAULT_BERKAS_SIAP.reduce((acc, item) => {
@@ -372,13 +210,17 @@ function normalizePpatRecord(r) {
         bpn: { status: 'menunggu', catatan: '', updatedAt: '', ...(r.proses.bpn || {}) }
       }
     : createDefaultProses();
-  const pembayaran = { ...createDefaultPembayaran(), ...(r.pembayaran || {}) };
-  if (!Array.isArray(pembayaran.riwayat)) pembayaran.riwayat = [];
+
+  const rawPay = payOverride || r.pembayaran || {};
+  const payObj = { ...createDefaultPembayaran(), ...rawPay };
+  if (!Array.isArray(payObj.riwayat)) payObj.riwayat = [];
+  const calc = computePayment(payObj);
+  payObj.totalBiaya = calc.totalBiaya;
+  payObj.totalDibayar = calc.totalDibayar;
+  payObj.status = calc.status;
 
   let tahap = ['masuk', 'siap', 'diproses', 'selesai'].includes(r.tahap) ? r.tahap : 'masuk';
-  if (allProcessStepsDone({ proses })) {
-    tahap = 'selesai';
-  }
+  if (allProcessStepsDone({ proses })) tahap = 'selesai';
 
   const sertifikat = r.sertifikat && typeof r.sertifikat === 'object'
     ? {
@@ -388,7 +230,6 @@ function normalizePpatRecord(r) {
         kelurahan: r.sertifikat.kelurahan || ''
       }
     : parseLokasiObjek(r.lokasiObjek);
-  const formattedLokasi = formatSertifikat(sertifikat) || r.lokasiObjek || '';
 
   return {
     id: r.id || makeId('ppat'),
@@ -397,52 +238,269 @@ function normalizePpatRecord(r) {
     noHp: r.noHp || '',
     keperluan: r.keperluan === 'Hibah' ? 'Hibah' : 'Balik Nama',
     sertifikat,
-    lokasiObjek: formattedLokasi,
+    lokasiObjek: formatSertifikat(sertifikat) || r.lokasiObjek || '',
     tanggalMasuk: r.tanggalMasuk || todayISO(),
     catatanAwal: r.catatanAwal || '',
     tahap,
     berkasMasuk: masuk,
     berkasSiap: siap,
     proses,
-    pembayaran
+    pembayaran: payObj
   };
 }
 
-const Store = {
-  load() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        const seed = createSeedData();
-        this.save(seed);
-        return seed;
+function createEmptyMeta(ts = nowISO()) {
+  return {
+    version: 2,
+    updatedAt: ts,
+    counters: { ppat: 0, notaris: 0 },
+    files: {
+      ppat_masuk: ts,
+      ppat_siap: ts,
+      ppat_diproses: ts,
+      ppat_selesai: ts,
+      pembayaran: ts,
+      notaris: ts
+    }
+  };
+}
+
+function extractMaxNum(list) {
+  let maxNum = 0;
+  for (const item of list || []) {
+    const m = String(item.noBerkas || '').match(/(\d+)$/);
+    if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+  }
+  return maxNum;
+}
+
+function createEmptyStore() {
+  const ts = nowISO();
+  return {
+    version: 2,
+    updatedAt: ts,
+    meta: createEmptyMeta(ts),
+    ppat: [],
+    notaris: []
+  };
+}
+
+function createSeedStore() {
+  const ts = nowISO();
+  const demoPpat = [
+    {
+      id: 'ppat-demo-1',
+      noBerkas: 'PPAT-2026-001',
+      namaClient: 'Budi Santoso',
+      noHp: '081234567890',
+      keperluan: 'Balik Nama',
+      lokasiObjek: 'SHM 01234/Sukamaju',
+      tanggalMasuk: '2026-12-10',
+      catatanAwal: 'Data contoh.',
+      tahap: 'selesai',
+      berkasMasuk: [
+        { id: 'pbb', label: 'Pajak PBB', checked: true, fileName: '', fileData: '', catatan: '' },
+        { id: 'ktp1', label: 'Foto KTP Pihak Pertama', checked: true, fileName: '', fileData: '', catatan: '' },
+        { id: 'ktp2', label: 'Foto KTP Pihak Kedua', checked: true, fileName: '', fileData: '', catatan: '' },
+        { id: 'sertifikat', label: 'Sertifikat Tanah', checked: true, fileName: '', fileData: '', catatan: '' }
+      ],
+      berkasSiap: DEFAULT_BERKAS_SIAP.map((d) => ({ ...d, checked: true, tanggal: '2026-12-12', catatan: '' })),
+      proses: {
+        dispenda: { status: 'selesai', catatan: 'BPHTB selesai.', updatedAt: '2026-12-15' },
+        kpp: { status: 'selesai', catatan: 'PPh terverifikasi.', updatedAt: '2026-12-18' },
+        bpn: { status: 'selesai', catatan: 'Sertifikat terbit.', updatedAt: '2026-12-23' }
+      },
+      pembayaran: {
+        status: 'sudah_dibayar',
+        totalBiaya: 7500000,
+        totalDibayar: 5000000,
+        tanggalLunas: '',
+        catatan: 'Sisa saat ambil sertifikat.',
+        riwayat: [
+          { id: 'pay-demo-1', tanggal: '2026-12-10', jumlah: 3000000, metode: 'Transfer Bank', catatan: 'DP Awal' },
+          { id: 'pay-demo-2', tanggal: '2026-12-18', jumlah: 2000000, metode: 'Tunai', catatan: 'Termin 2' }
+        ]
       }
-      return normalizeStore(JSON.parse(raw));
-    } catch (err) {
-      console.error('Gagal memuat data JSON:', err);
-      return createSeedData();
     }
-  },
+  ].map((r) => normalizePpatRecord(r));
 
-  save(data) {
-    data.updatedAt = new Date().toISOString();
-    const json = JSON.stringify(data, null, 2);
+  const demoNotaris = [
+    {
+      id: 'not-demo-1',
+      noBerkas: 'NOT-2026-001',
+      namaClient: 'PT Maju Sejahtera',
+      jenisAkta: 'Pendirian PT / CV',
+      status: 'Proses AHU / Instansi',
+      tanggalMasuk: '2026-12-20',
+      noHp: '081987654321',
+      catatan: 'Data contoh.'
+    }
+  ];
+
+  const meta = createEmptyMeta(ts);
+  meta.counters = { ppat: 1, notaris: 1 };
+  return { version: 2, updatedAt: ts, meta, ppat: demoPpat, notaris: demoNotaris };
+}
+
+function stripPembayaran(rec) {
+  const { pembayaran, ...rest } = rec;
+  return rest;
+}
+
+function splitStoreToSlices(store) {
+  const ppat_masuk = [];
+  const ppat_siap = [];
+  const ppat_diproses = [];
+  const ppat_selesai = [];
+  const pembayaran = {};
+
+  for (const r of store.ppat || []) {
+    const clean = stripPembayaran(r);
+    if (r.pembayaran) pembayaran[r.id] = r.pembayaran;
+    const s = stageToSlice(r.tahap);
+    if (s === 'ppat_masuk') ppat_masuk.push(clean);
+    else if (s === 'ppat_siap') ppat_siap.push(clean);
+    else if (s === 'ppat_diproses') ppat_diproses.push(clean);
+    else ppat_selesai.push(clean);
+  }
+
+  return {
+    ppat_masuk,
+    ppat_siap,
+    ppat_diproses,
+    ppat_selesai,
+    pembayaran,
+    notaris: Array.isArray(store.notaris) ? store.notaris : []
+  };
+}
+
+function joinSlicesToStore(meta, sliceMap) {
+  const payItems = (sliceMap.pembayaran && typeof sliceMap.pembayaran === 'object') ? sliceMap.pembayaran : {};
+  const allPpat = [
+    ...(Array.isArray(sliceMap.ppat_masuk) ? sliceMap.ppat_masuk : []),
+    ...(Array.isArray(sliceMap.ppat_siap) ? sliceMap.ppat_siap : []),
+    ...(Array.isArray(sliceMap.ppat_diproses) ? sliceMap.ppat_diproses : []),
+    ...(Array.isArray(sliceMap.ppat_selesai) ? sliceMap.ppat_selesai : [])
+  ].map((r) => normalizePpatRecord(r, payItems[r.id]));
+
+  const notaris = Array.isArray(sliceMap.notaris) ? sliceMap.notaris : [];
+  const safeMeta = meta && typeof meta === 'object' ? { ...createEmptyMeta(meta.updatedAt || nowISO()), ...meta } : createEmptyMeta();
+  safeMeta.counters = {
+    ppat: Math.max(Number(safeMeta.counters?.ppat) || 0, extractMaxNum(allPpat)),
+    notaris: Math.max(Number(safeMeta.counters?.notaris) || 0, extractMaxNum(notaris))
+  };
+  safeMeta.files = { ...createEmptyMeta(safeMeta.updatedAt).files, ...(safeMeta.files || {}) };
+
+  return {
+    version: 2,
+    updatedAt: safeMeta.updatedAt,
+    meta: safeMeta,
+    ppat: allPpat,
+    notaris
+  };
+}
+
+function parseCombinedJson(text) {
+  const parsed = JSON.parse(text);
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error('Format JSON tidak valid.');
+  }
+  const ts = parsed.updatedAt || nowISO();
+  const ppat = Array.isArray(parsed.ppat) ? parsed.ppat.map((r) => normalizePpatRecord(r)) : [];
+  const notaris = Array.isArray(parsed.notaris) ? parsed.notaris : [];
+  const meta = createEmptyMeta(ts);
+  meta.counters = {
+    ppat: Math.max(Number(parsed.meta?.counters?.ppat) || 0, extractMaxNum(ppat)),
+    notaris: Math.max(Number(parsed.meta?.counters?.notaris) || 0, extractMaxNum(notaris))
+  };
+  return { version: 2, updatedAt: ts, meta, ppat, notaris };
+}
+
+const Store = {
+  readLocalSlice(sliceName) {
     try {
-      localStorage.setItem(STORAGE_KEY, json);
-      return { ok: true, sizeBytes: new Blob([json]).size };
-    } catch (err) {
-      console.error('Gagal menyimpan data JSON:', err);
-      return { ok: false, error: err };
+      const raw = localStorage.getItem(SLICE_STORAGE_KEYS[sliceName]);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch {
+      return null;
     }
   },
 
-  exportToFile(data) {
-    const json = JSON.stringify(data, null, 2);
+  writeLocalSlice(sliceName, payload) {
+    try {
+      localStorage.setItem(SLICE_STORAGE_KEYS[sliceName], JSON.stringify(payload));
+      return true;
+    } catch (err) {
+      console.error(`Gagal simpan slice ${sliceName}:`, err);
+      return false;
+    }
+  },
+
+  hasLocalV2() {
+    return Boolean(localStorage.getItem(SLICE_STORAGE_KEYS.meta));
+  },
+
+  load() {
+    // 1. Jika sudah ada format split v2 di localStorage, muat langsung (cepat)
+    if (this.hasLocalV2()) {
+      const meta = this.readLocalSlice('meta');
+      const sliceMap = {};
+      for (const s of DATA_SLICE_NAMES) {
+        const obj = this.readLocalSlice(s);
+        sliceMap[s] = obj && 'items' in obj ? obj.items : (s === 'pembayaran' ? {} : []);
+      }
+      return joinSlicesToStore(meta, sliceMap);
+    }
+
+    // 2. Migrasi otomatis dari format lama v1 jika ada
+    try {
+      const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacyRaw) {
+        const migrated = parseCombinedJson(legacyRaw);
+        this.saveSlices(migrated, DATA_SLICE_NAMES);
+        return migrated;
+      }
+    } catch { /* abaikan */ }
+
+    // 3. Fallback kosong / awal (remote sync akan langsung mengisi data terbaru!)
+    return createEmptyStore();
+  },
+
+  saveSlices(store, sliceNames = DATA_SLICE_NAMES) {
+    const ts = nowISO();
+    const list = Array.from(new Set(sliceNames.filter((s) => DATA_SLICE_NAMES.includes(s))));
+    if (!store.meta) store.meta = createEmptyMeta(ts);
+    store.meta.version = 2;
+    store.meta.updatedAt = ts;
+    store.updatedAt = ts;
+    if (!store.meta.files) store.meta.files = createEmptyMeta(ts).files;
+
+    const slices = splitStoreToSlices(store);
+    let ok = true;
+    for (const s of list) {
+      store.meta.files[s] = ts;
+      const saved = this.writeLocalSlice(s, { version: 2, updatedAt: ts, items: slices[s] });
+      if (!saved) ok = false;
+    }
+    if (!this.writeLocalSlice('meta', store.meta)) ok = false;
+    return { ok, updatedSlices: list, ts };
+  },
+
+  exportToFile(store) {
+    const payload = {
+      version: 2,
+      updatedAt: store.updatedAt || nowISO(),
+      meta: store.meta,
+      ppat: store.ppat,
+      notaris: store.notaris
+    };
+    const json = JSON.stringify(payload, null, 2);
     const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `data-notaris-ppat-${todayISO()}.json`;
+    a.download = `backup-notaris-ppat-${todayISO()}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -450,35 +508,34 @@ const Store = {
   },
 
   parseImportedJson(text) {
-    const parsed = JSON.parse(text);
-    if (!parsed || typeof parsed !== 'object' || (!Array.isArray(parsed.ppat) && !Array.isArray(parsed.notaris))) {
-      throw new Error('Format JSON tidak sesuai. Pastikan memiliki array "ppat" atau "notaris".');
-    }
-    return normalizeStore(parsed);
+    return parseCombinedJson(text);
   },
 
   empty() {
-    return {
-      version: 1,
-      updatedAt: new Date().toISOString(),
-      ppat: [],
-      notaris: []
-    };
+    return createEmptyStore();
   },
 
   seed() {
-    return createSeedData();
+    return createSeedStore();
   },
 
-  nextNoBerkas(data, prefix = 'PPAT') {
-    const list = prefix === 'PPAT' ? data.ppat : data.notaris;
+  peekNextNoBerkas(store, prefix = 'PPAT') {
+    const key = prefix === 'PPAT' ? 'ppat' : 'notaris';
     const year = new Date().getFullYear();
-    let maxNum = 0;
-    for (const item of list) {
-      const m = String(item.noBerkas || '').match(/(\d+)$/);
-      if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
-    }
-    return `${prefix}-${year}-${String(maxNum + 1).padStart(3, '0')}`;
+    const list = key === 'ppat' ? store.ppat : store.notaris;
+    const next = Math.max(Number(store.meta?.counters?.[key]) || 0, extractMaxNum(list)) + 1;
+    return `${prefix}-${year}-${String(next).padStart(3, '0')}`;
+  },
+
+  consumeNextNoBerkas(store, prefix = 'PPAT') {
+    const key = prefix === 'PPAT' ? 'ppat' : 'notaris';
+    if (!store.meta) store.meta = createEmptyMeta();
+    if (!store.meta.counters) store.meta.counters = { ppat: 0, notaris: 0 };
+    const list = key === 'PPAT' ? store.ppat : store.notaris;
+    const next = Math.max(Number(store.meta.counters[key]) || 0, extractMaxNum(list)) + 1;
+    store.meta.counters[key] = next;
+    const year = new Date().getFullYear();
+    return `${prefix}-${year}-${String(next).padStart(3, '0')}`;
   },
 
   compressImageFile(file) {
@@ -496,8 +553,7 @@ const Store = {
           const canvas = document.createElement('canvas');
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           resolve({ fileName: file.name, fileData: canvas.toDataURL('image/jpeg', 0.62) });
         };
         img.onerror = () => resolve({ fileName: file.name, fileData: '' });
@@ -510,7 +566,7 @@ const Store = {
 };
 
 /* ==========================================================
-   GitHub REST Contents API Sync (Client-side JSON Push/Pull)
+   GitHub REST Contents API — Real-Time Split Slice Sync
    ========================================================== */
 const GH_CONFIG_KEY = 'sinotaris_gh_config_v1';
 const GH_TOKEN_SESSION_KEY = 'sinotaris_gh_token_session_v1';
@@ -520,11 +576,9 @@ const DEFAULT_GH_CONFIG = {
   owner: 'velo9090',
   repo: 'notaris-project.github.io',
   branch: 'main',
-  path: 'data/data.json',
   rememberToken: false,
   lastPushAt: '',
-  lastCommitUrl: '',
-  lastCommitMsg: ''
+  lastCommitUrl: ''
 };
 
 function utf8ToBase64(str) {
@@ -541,26 +595,19 @@ function base64ToUtf8(b64) {
   const clean = String(b64 || '').replace(/\s+/g, '');
   const binary = atob(clean);
   const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) {
-    bytes[i] = binary.charCodeAt(i);
-  }
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
   return new TextDecoder('utf-8').decode(bytes);
 }
 
 function encodeRepoPath(path) {
-  return String(path || '')
-    .split('/')
-    .map((seg) => encodeURIComponent(seg.trim()))
-    .filter(Boolean)
-    .join('/');
+  return String(path || '').split('/').map((s) => encodeURIComponent(s.trim())).filter(Boolean).join('/');
 }
 
 function translateGitHubError(status, apiMsg) {
-  if (status === 401) return 'Token GitHub tidak valid atau sudah kedaluwarsa (HTTP 401).';
-  if (status === 403) return 'Akses ditolak (HTTP 403). Pastikan token memiliki izin "Contents: Read and write" untuk repository ini.';
-  if (status === 404) return 'Repository, branch, atau file tidak ditemukan (HTTP 404). Periksa owner, repo, branch, dan izin token.';
-  if (status === 409) return 'Konflik versi file (HTTP 409). Silakan "Tarik dari GitHub" terlebih dahulu lalu push ulang.';
-  if (status === 422) return `Permintaan ditolak GitHub (HTTP 422): ${apiMsg || 'Periksa branch atau isi file.'}`;
+  if (status === 401) return 'Token GitHub tidak valid atau kedaluwarsa (HTTP 401).';
+  if (status === 403) return 'Akses ditolak (HTTP 403). Pastikan izin Contents: Read and write aktif.';
+  if (status === 404) return 'Repository, branch, atau file tidak ditemukan (HTTP 404).';
+  if (status === 409) return 'Konflik sinkronisasi (HTTP 409). Sedang menyinkronkan ulang.';
   return `Gagal terhubung ke GitHub (HTTP ${status})${apiMsg ? ': ' + apiMsg : '.'}`;
 }
 
@@ -568,8 +615,7 @@ const GitHubSync = {
   loadConfig() {
     try {
       const raw = localStorage.getItem(GH_CONFIG_KEY);
-      const parsed = raw ? JSON.parse(raw) : {};
-      return { ...DEFAULT_GH_CONFIG, ...(parsed || {}) };
+      return { ...DEFAULT_GH_CONFIG, ...(raw ? JSON.parse(raw) : {}) };
     } catch {
       return { ...DEFAULT_GH_CONFIG };
     }
@@ -580,11 +626,9 @@ const GitHubSync = {
       owner: String(cfg.owner || DEFAULT_GH_CONFIG.owner).trim(),
       repo: String(cfg.repo || DEFAULT_GH_CONFIG.repo).trim(),
       branch: String(cfg.branch || DEFAULT_GH_CONFIG.branch).trim(),
-      path: String(cfg.path || DEFAULT_GH_CONFIG.path).trim().replace(/^\/+/, ''),
       rememberToken: Boolean(cfg.rememberToken),
       lastPushAt: cfg.lastPushAt || '',
-      lastCommitUrl: cfg.lastCommitUrl || '',
-      lastCommitMsg: cfg.lastCommitMsg || ''
+      lastCommitUrl: cfg.lastCommitUrl || ''
     };
     localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(clean));
     return clean;
@@ -599,11 +643,8 @@ const GitHubSync = {
     sessionStorage.removeItem(GH_TOKEN_SESSION_KEY);
     localStorage.removeItem(GH_TOKEN_LOCAL_KEY);
     if (!clean) return;
-    if (remember) {
-      localStorage.setItem(GH_TOKEN_LOCAL_KEY, clean);
-    } else {
-      sessionStorage.setItem(GH_TOKEN_SESSION_KEY, clean);
-    }
+    if (remember) localStorage.setItem(GH_TOKEN_LOCAL_KEY, clean);
+    else sessionStorage.setItem(GH_TOKEN_SESSION_KEY, clean);
   },
 
   clearToken() {
@@ -621,142 +662,173 @@ const GitHubSync = {
   },
 
   async testConnection(cfg, token) {
-    const owner = encodeURIComponent(cfg.owner);
-    const repo = encodeURIComponent(cfg.repo);
-    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
-      method: 'GET',
-      headers: this.headers(token)
-    });
-    const body = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(translateGitHubError(res.status, body.message));
-    }
-    return {
-      fullName: body.full_name,
-      defaultBranch: body.default_branch,
-      canPush: Boolean(body.permissions && body.permissions.push),
-      private: Boolean(body.private)
-    };
-  },
-
-  async pullJson(cfg, token) {
-    const owner = encodeURIComponent(cfg.owner);
-    const repo = encodeURIComponent(cfg.repo);
-    const path = encodeRepoPath(cfg.path);
-    const ref = encodeURIComponent(cfg.branch);
-    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${ref}`, {
+    const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`, {
       method: 'GET',
       headers: this.headers(token),
       cache: 'no-store'
     });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(translateGitHubError(res.status, body.message));
-    }
-    if (!body.content) {
-      throw new Error('File JSON di GitHub kosong atau terlalu besar untuk dibaca via API.');
-    }
-    const text = base64ToUtf8(body.content);
+    if (!res.ok) throw new Error(translateGitHubError(res.status, body.message));
     return {
-      data: Store.parseImportedJson(text),
-      sha: body.sha || '',
-      htmlUrl: body.html_url || ''
+      fullName: body.full_name,
+      defaultBranch: body.default_branch,
+      canPush: Boolean(body.permissions && body.permissions.push)
     };
   },
 
-  async pullPublicLatest(cfg, token = '') {
-    // 1. Jika ada token, pakai GitHub Contents API (paling cepat & tidak kena cache CDN)
+  async fetchFileJson(cfg, path, token = '') {
+    const owner = encodeURIComponent(cfg.owner);
+    const repo = encodeURIComponent(cfg.repo);
+    const ref = encodeURIComponent(cfg.branch);
+    const encPath = encodeRepoPath(path);
+    const ts = Date.now();
+
+    // 1. Jika ada token → GitHub Contents API (tanpa cache CDN, 100% real-time!)
     if (token) {
-      try {
-        const apiRes = await this.pullJson(cfg, token);
-        return apiRes.data;
-      } catch {
-        // lanjut fallback publik
+      const apiRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${encPath}?ref=${ref}&_=${ts}`, {
+        method: 'GET',
+        headers: this.headers(token),
+        cache: 'no-store'
+      });
+      if (apiRes.ok) {
+        const body = await apiRes.json().catch(() => ({}));
+        if (body.content) return JSON.parse(base64ToUtf8(body.content));
+      } else if (apiRes.status === 404) {
+        return null;
       }
     }
 
-    // 2. Fetch raw.githubusercontent.com (cache-busted) untuk update lintas browser tanpa token
-    const owner = encodeURIComponent(cfg.owner);
-    const repo = encodeURIComponent(cfg.repo);
-    const branch = encodeURIComponent(cfg.branch);
-    const path = encodeRepoPath(cfg.path);
-    const ts = Date.now();
-    const candidates = [
-      `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path}?t=${ts}`,
-      `./${cfg.path}?t=${ts}`
+    // 2. Fallback publik tanpa token (Pages same-origin + raw GitHub)
+    const urls = [
+      `./${path}?t=${ts}`,
+      `https://raw.githubusercontent.com/${owner}/${repo}/${ref}/${encPath}?t=${ts}`
     ];
-
-    for (const url of candidates) {
+    for (const url of urls) {
       try {
         const res = await fetch(url, { method: 'GET', cache: 'no-store' });
         if (!res.ok) continue;
-        const text = await res.text();
-        return Store.parseImportedJson(text);
-      } catch {
-        // coba kandidat berikutnya
-      }
+        return await res.json();
+      } catch { /* lanjut */ }
     }
     return null;
   },
 
-  async pushJson(cfg, token, data, commitMessage = '') {
-    if (!token) {
-      throw new Error('Token GitHub belum diisi. Silakan masukkan Personal Access Token terlebih dahulu.');
-    }
+  async putFileJson(cfg, token, path, payloadObj, message) {
     const owner = encodeURIComponent(cfg.owner);
     const repo = encodeURIComponent(cfg.repo);
-    const path = encodeRepoPath(cfg.path);
     const ref = encodeURIComponent(cfg.branch);
-    const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+    const encPath = encodeRepoPath(path);
+    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${encPath}`;
+    const content = utf8ToBase64(JSON.stringify(payloadObj, null, 2) + '\n');
 
-    // 1. Cek SHA file yang ada di GitHub (abaikan jika 404 = file baru)
-    let existingSha = '';
-    const getRes = await fetch(`${url}?ref=${ref}`, {
-      method: 'GET',
-      headers: this.headers(token),
-      cache: 'no-store'
-    });
-    if (getRes.ok) {
-      const getBody = await getRes.json().catch(() => ({}));
-      existingSha = getBody.sha || '';
-    } else if (getRes.status !== 404) {
-      const errBody = await getRes.json().catch(() => ({}));
-      throw new Error(translateGitHubError(getRes.status, errBody.message));
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      let existingSha = '';
+      const getRes = await fetch(`${apiUrl}?ref=${ref}&_=${Date.now()}`, {
+        method: 'GET',
+        headers: this.headers(token),
+        cache: 'no-store'
+      });
+      if (getRes.ok) {
+        const getBody = await getRes.json().catch(() => ({}));
+        existingSha = getBody.sha || '';
+      } else if (getRes.status !== 404) {
+        const errBody = await getRes.json().catch(() => ({}));
+        throw new Error(translateGitHubError(getRes.status, errBody.message));
+      }
+
+      const body = { message, content, branch: cfg.branch };
+      if (existingSha) body.sha = existingSha;
+
+      const putRes = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: { ...this.headers(token), 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (putRes.status === 409 && attempt === 0) continue; // retry dengan SHA terbaru
+      const putBody = await putRes.json().catch(() => ({}));
+      if (!putRes.ok) throw new Error(translateGitHubError(putRes.status, putBody.message));
+      return {
+        commitUrl: (putBody.commit && putBody.commit.html_url) || '',
+        pushedAt: nowISO()
+      };
+    }
+    throw new Error('Gagal memperbarui file karena konflik versi berulang.');
+  },
+
+  async pushSlices(cfg, token, store, sliceNames, commitMsg = '') {
+    if (!token) throw new Error('Kunci akses GitHub belum diisi.');
+    const slices = splitStoreToSlices(store);
+    const ts = store.meta?.updatedAt || nowISO();
+    const list = Array.from(new Set(sliceNames.filter((s) => DATA_SLICE_NAMES.includes(s))));
+    let lastRes = null;
+
+    // Push hanya file slice yang berubah
+    for (const s of list) {
+      lastRes = await this.putFileJson(
+        cfg,
+        token,
+        SLICE_PATHS[s],
+        { version: 2, updatedAt: ts, items: slices[s] },
+        commitMsg || `update: ${s}`
+      );
+    }
+    // Lalu push meta.json (indeks versi & counter kecil ~300 byte)
+    lastRes = await this.putFileJson(
+      cfg,
+      token,
+      SLICE_PATHS.meta,
+      store.meta,
+      commitMsg || `update: meta`
+    );
+    return lastRes;
+  },
+
+  async syncFromRemote(cfg, token, localStore, { forceAll = false } = {}) {
+    const remoteMeta = await this.fetchFileJson(cfg, SLICE_PATHS.meta, token);
+
+    // Fallback: jika meta.json belum ada, coba file lama data/data.json
+    if (!remoteMeta || typeof remoteMeta !== 'object' || !remoteMeta.files) {
+      const legacy = await this.fetchFileJson(cfg, 'data/data.json', token);
+      if (legacy && (Array.isArray(legacy.ppat) || Array.isArray(legacy.notaris))) {
+        return { changed: true, store: parseCombinedJson(JSON.stringify(legacy)) };
+      }
+      return { changed: false, store: localStore };
     }
 
-    // 2. Siapkan JSON bersih (tanpa token/session)
-    data.updatedAt = new Date().toISOString();
-    const jsonText = JSON.stringify(data, null, 2) + '\n';
-    const content = utf8ToBase64(jsonText);
-    const stamp = new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
-    const message = String(commitMessage || '').trim() || `chore: update ${cfg.path} (${stamp})`;
+    const localHasV2 = Store.hasLocalV2();
+    const localFiles = localStore?.meta?.files || {};
+    const remoteFiles = remoteMeta.files || {};
 
-    const payload = {
-      message,
-      content,
-      branch: cfg.branch
-    };
-    if (existingSha) payload.sha = existingSha;
-
-    // 3. PUT ke GitHub Contents API
-    const putRes = await fetch(url, {
-      method: 'PUT',
-      headers: {
-        ...this.headers(token),
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(payload)
+    const toFetch = DATA_SLICE_NAMES.filter((s) => {
+      if (forceAll || !localHasV2) return true;
+      return remoteFiles[s] && remoteFiles[s] !== localFiles[s];
     });
-    const putBody = await putRes.json().catch(() => ({}));
-    if (!putRes.ok) {
-      throw new Error(translateGitHubError(putRes.status, putBody.message));
+
+    if (toFetch.length === 0 && !forceAll && localHasV2) {
+      return { changed: false, store: localStore };
     }
 
+    // Muat slice lokal yang tidak berubah + unduh hanya slice yang berubah secara paralel
+    const sliceMap = {};
+    await Promise.all(
+      DATA_SLICE_NAMES.map(async (s) => {
+        if (toFetch.includes(s)) {
+          const obj = await this.fetchFileJson(cfg, SLICE_PATHS[s], token);
+          const items = obj && 'items' in obj ? obj.items : (s === 'pembayaran' ? {} : []);
+          sliceMap[s] = items;
+          Store.writeLocalSlice(s, { version: 2, updatedAt: remoteFiles[s] || remoteMeta.updatedAt, items });
+        } else {
+          const localObj = Store.readLocalSlice(s);
+          sliceMap[s] = localObj && 'items' in localObj ? localObj.items : (s === 'pembayaran' ? {} : []);
+        }
+      })
+    );
+
+    Store.writeLocalSlice('meta', remoteMeta);
     return {
-      commitUrl: (putBody.commit && putBody.commit.html_url) || (putBody.content && putBody.content.html_url) || '',
-      fileUrl: (putBody.content && putBody.content.html_url) || '',
-      message,
-      pushedAt: new Date().toISOString()
+      changed: true,
+      updatedSlices: toFetch,
+      store: joinSlicesToStore(remoteMeta, sliceMap)
     };
   }
 };

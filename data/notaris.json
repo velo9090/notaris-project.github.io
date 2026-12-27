@@ -1,0 +1,26 @@
+{
+    "version":  2,
+    "updatedAt":  "2026-12-27T14:12:13.311Z",
+    "items":  [
+                  {
+                      "id":  "not-demo-1",
+                      "noBerkas":  "NOT-2026-001",
+                      "namaClient":  "PT Maju Sejahtera",
+                      "jenisAkta":  "Pendirian PT / CV",
+                      "status":  "Proses AHU / Instansi",
+                      "tanggalMasuk":  "2026-12-20",
+                      "noHp":  "081987654321",
+                      "catatan":  "Data contoh — menunggu SK Kemenkumham."
+                  },
+                  {
+                      "id":  "not-demo-2",
+                      "noBerkas":  "NOT-2026-002",
+                      "namaClient":  "CV Karya Mandiri",
+                      "jenisAkta":  "Perubahan Akta",
+                      "status":  "Drafting",
+                      "tanggalMasuk":  "2026-12-24",
+                      "noHp":  "085233445566",
+                      "catatan":  "Data contoh — perubahan susunan direksi."
+                  }
+              ]
+}

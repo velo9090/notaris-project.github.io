@@ -232,8 +232,8 @@
             <input id="ppat-tanggal-masuk" type="date" />
           </div>
           <div class="form-group">
-            <label for="ppat-no-berkas">No. Berkas (otomatis jika kosong)</label>
-            <input id="ppat-no-berkas" type="text" placeholder="Otomatis: PPAT-2026-001" />
+            <label for="ppat-no-berkas">No. Berkas (Otomatis)</label>
+            <input id="ppat-no-berkas" type="text" class="auto-id-field" readonly />
           </div>
           <div class="form-group">
             <label for="ppat-sert-jenis">Jenis Sertifikat Tanah</label>
@@ -400,7 +400,7 @@
       </div>
       <form id="pembayaran-add-form" class="modal-body">
         <div class="form-group">
-          <label for="pay-add-no-berkas">No. Berkas / ID (otomatis jika kosong)</label>
+          <label for="pay-add-no-berkas">No. Berkas / ID</label>
           <input id="pay-add-no-berkas" type="text" list="pay-no-berkas-list" placeholder="Pilih atau ketik No. Berkas (mis. PPAT-2026-001)" autocomplete="off" />
           <datalist id="pay-no-berkas-list"></datalist>
           <span id="pay-add-lookup-status" class="muted-text" style="font-size:12px;"></span>
