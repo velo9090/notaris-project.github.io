@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-27T14:23:04.953Z",
+  "updatedAt": "2026-12-27T14:23:09.190Z",
   "items": [
     {
       "id": "ppat-my5xp6e4-zod06",
@@ -73,7 +73,7 @@
           "id": "bphtb",
           "label": "BPHTB",
           "instansi": "Dispenda",
-          "checked": true,
+          "checked": false,
           "tanggal": "2026-12-27",
           "catatan": ""
         },
@@ -105,8 +105,8 @@
           "id": "ktp_kuasa",
           "label": "KTP Kuasa",
           "instansi": "BPN",
-          "checked": false,
-          "tanggal": "",
+          "checked": true,
+          "tanggal": "2026-12-27",
           "catatan": ""
         }
       ],
