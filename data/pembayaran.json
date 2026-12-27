@@ -1,170 +1,170 @@
 {
-    "version":  2,
-    "updatedAt":  "2026-12-27T14:12:13.311Z",
-    "items":  {
-                  "ppat-my5wruhe-ct0d6":  {
-                                              "status":  "sudah_dibayar",
-                                              "totalBiaya":  5000000,
-                                              "totalDibayar":  3000000,
-                                              "tanggalLunas":  "",
-                                              "catatan":  "",
-                                              "riwayat":  [
-                                                              {
-                                                                  "id":  "pay-my5wsxwe-vyrlh",
-                                                                  "tanggal":  "2026-12-27",
-                                                                  "jumlah":  3000000,
-                                                                  "metode":  "Transfer Bank",
-                                                                  "catatan":  "Pembayaran"
-                                                              }
-                                                          ]
-                                          },
-                  "ppat-my5vpf49-3e4tl":  {
-                                              "status":  "belum_lunas",
-                                              "totalBiaya":  0,
-                                              "totalDibayar":  0,
-                                              "tanggalLunas":  "",
-                                              "catatan":  "",
-                                              "riwayat":  [
-
-                                                          ]
-                                          },
-                  "ppat-my5vog9i-wxs12":  {
-                                              "status":  "belum_lunas",
-                                              "totalBiaya":  0,
-                                              "totalDibayar":  0,
-                                              "tanggalLunas":  "",
-                                              "catatan":  "",
-                                              "riwayat":  [
-
-                                                          ]
-                                          },
-                  "ppat-my42grmb-9rpws":  {
-                                              "status":  "belum_lunas",
-                                              "totalBiaya":  0,
-                                              "totalDibayar":  0,
-                                              "tanggalLunas":  "",
-                                              "catatan":  "",
-                                              "riwayat":  [
-
-                                                          ]
-                                          },
-                  "ppat-my41gamz-7btr5":  {
-                                              "status":  "lunas",
-                                              "totalBiaya":  3000000,
-                                              "totalDibayar":  3000000,
-                                              "tanggalLunas":  "2026-12-26",
-                                              "catatan":  "",
-                                              "riwayat":  [
-                                                              {
-                                                                  "id":  "pay-my41ntwh-irkxr",
-                                                                  "tanggal":  "2026-12-26",
-                                                                  "jumlah":  2000001,
-                                                                  "metode":  "Transfer Bank",
-                                                                  "catatan":  ""
-                                                              },
-                                                              {
-                                                                  "id":  "pay-my431llr-y9r07",
-                                                                  "tanggal":  "2026-12-26",
-                                                                  "jumlah":  999999,
-                                                                  "metode":  "Transfer Bank",
-                                                                  "catatan":  "Pelunasan"
-                                                              }
-                                                          ]
-                                          },
-                  "ppat-demo-1":  {
-                                      "status":  "sudah_dibayar",
-                                      "totalBiaya":  7500000,
-                                      "totalDibayar":  5000000,
-                                      "tanggalLunas":  "",
-                                      "catatan":  "Sisa pembayaran saat pengambilan sertifikat asli.",
-                                      "riwayat":  [
-                                                      {
-                                                          "id":  "pay-demo-1",
-                                                          "tanggal":  "2026-12-10",
-                                                          "jumlah":  3000000,
-                                                          "metode":  "Transfer Bank",
-                                                          "catatan":  "DP Awal"
-                                                      },
-                                                      {
-                                                          "id":  "pay-demo-2",
-                                                          "tanggal":  "2026-12-18",
-                                                          "jumlah":  2000000,
-                                                          "metode":  "Tunai",
-                                                          "catatan":  "Termin kedua"
-                                                      }
-                                                  ]
-                                  },
-                  "ppat-demo-2":  {
-                                      "status":  "lunas",
-                                      "totalBiaya":  5000000,
-                                      "totalDibayar":  5000000,
-                                      "tanggalLunas":  "2026-12-27",
-                                      "catatan":  "DP sudah diterima.",
-                                      "riwayat":  [
-                                                      {
-                                                          "id":  "pay-demo-3",
-                                                          "tanggal":  "2026-12-14",
-                                                          "jumlah":  2000000,
-                                                          "metode":  "Transfer Bank",
-                                                          "catatan":  "Uang muka"
-                                                      },
-                                                      {
-                                                          "id":  "pay-my5xauyh-mpz53",
-                                                          "tanggal":  "2026-12-27",
-                                                          "jumlah":  3000000,
-                                                          "metode":  "Transfer Bank",
-                                                          "catatan":  "Pelunasan"
-                                                      }
-                                                  ]
-                                  },
-                  "ppat-demo-3":  {
-                                      "status":  "lunas",
-                                      "totalBiaya":  3000000,
-                                      "totalDibayar":  3000000,
-                                      "tanggalLunas":  "2026-12-27",
-                                      "catatan":  "",
-                                      "riwayat":  [
-                                                      {
-                                                          "id":  "pay-my5xb69z-dx74z",
-                                                          "tanggal":  "2026-12-27",
-                                                          "jumlah":  1499999,
-                                                          "metode":  "Transfer Bank",
-                                                          "catatan":  "Pelunasan"
-                                                      }
-                                                  ]
-                                  },
-                  "ppat-demo-4":  {
-                                      "status":  "lunas",
-                                      "totalBiaya":  4500000,
-                                      "totalDibayar":  4500000,
-                                      "tanggalLunas":  "2026-12-16",
-                                      "catatan":  "Lunas seluruhnya via transfer.",
-                                      "riwayat":  [
-                                                      {
-                                                          "id":  "pay-demo-4",
-                                                          "tanggal":  "2026-12-01",
-                                                          "jumlah":  2000000,
-                                                          "metode":  "Transfer Bank",
-                                                          "catatan":  "DP Awal"
-                                                      },
-                                                      {
-                                                          "id":  "pay-demo-5",
-                                                          "tanggal":  "2026-12-16",
-                                                          "jumlah":  2500000,
-                                                          "metode":  "Transfer Bank",
-                                                          "catatan":  "Pelunasan"
-                                                      }
-                                                  ]
-                                  },
-                  "ppat-demo-5":  {
-                                      "status":  "belum_lunas",
-                                      "totalBiaya":  0,
-                                      "totalDibayar":  0,
-                                      "tanggalLunas":  "",
-                                      "catatan":  "",
-                                      "riwayat":  [
-
-                                                  ]
-                                  }
-              }
+  "version": 2,
+  "updatedAt": "2026-12-27T14:19:02.428Z",
+  "items": {
+    "ppat-my5xp6e4-zod06": {
+      "status": "belum_lunas",
+      "totalBiaya": 0,
+      "totalDibayar": 0,
+      "tanggalLunas": "",
+      "catatan": "",
+      "riwayat": []
+    },
+    "ppat-my5wruhe-ct0d6": {
+      "status": "sudah_dibayar",
+      "totalBiaya": 5000000,
+      "totalDibayar": 3000000,
+      "tanggalLunas": "",
+      "catatan": "",
+      "riwayat": [
+        {
+          "id": "pay-my5wsxwe-vyrlh",
+          "tanggal": "2026-12-27",
+          "jumlah": 3000000,
+          "metode": "Transfer Bank",
+          "catatan": "Pembayaran"
+        }
+      ]
+    },
+    "ppat-my5vpf49-3e4tl": {
+      "status": "belum_lunas",
+      "totalBiaya": 0,
+      "totalDibayar": 0,
+      "tanggalLunas": "",
+      "catatan": "",
+      "riwayat": []
+    },
+    "ppat-my5vog9i-wxs12": {
+      "status": "belum_lunas",
+      "totalBiaya": 0,
+      "totalDibayar": 0,
+      "tanggalLunas": "",
+      "catatan": "",
+      "riwayat": []
+    },
+    "ppat-demo-5": {
+      "status": "belum_lunas",
+      "totalBiaya": 0,
+      "totalDibayar": 0,
+      "tanggalLunas": "",
+      "catatan": "",
+      "riwayat": []
+    },
+    "ppat-my42grmb-9rpws": {
+      "status": "belum_lunas",
+      "totalBiaya": 0,
+      "totalDibayar": 0,
+      "tanggalLunas": "",
+      "catatan": "",
+      "riwayat": []
+    },
+    "ppat-demo-2": {
+      "status": "lunas",
+      "totalBiaya": 5000000,
+      "totalDibayar": 5000000,
+      "tanggalLunas": "2026-12-27",
+      "catatan": "DP sudah diterima.",
+      "riwayat": [
+        {
+          "id": "pay-demo-3",
+          "tanggal": "2026-12-14",
+          "jumlah": 2000000,
+          "metode": "Transfer Bank",
+          "catatan": "Uang muka"
+        },
+        {
+          "id": "pay-my5xauyh-mpz53",
+          "tanggal": "2026-12-27",
+          "jumlah": 3000000,
+          "metode": "Transfer Bank",
+          "catatan": "Pelunasan"
+        }
+      ]
+    },
+    "ppat-my41gamz-7btr5": {
+      "status": "lunas",
+      "totalBiaya": 3000000,
+      "totalDibayar": 3000000,
+      "tanggalLunas": "2026-12-26",
+      "catatan": "",
+      "riwayat": [
+        {
+          "id": "pay-my41ntwh-irkxr",
+          "tanggal": "2026-12-26",
+          "jumlah": 2000001,
+          "metode": "Transfer Bank",
+          "catatan": ""
+        },
+        {
+          "id": "pay-my431llr-y9r07",
+          "tanggal": "2026-12-26",
+          "jumlah": 999999,
+          "metode": "Transfer Bank",
+          "catatan": "Pelunasan"
+        }
+      ]
+    },
+    "ppat-demo-1": {
+      "status": "sudah_dibayar",
+      "totalBiaya": 7500000,
+      "totalDibayar": 5000000,
+      "tanggalLunas": "",
+      "catatan": "Sisa pembayaran saat pengambilan sertifikat asli.",
+      "riwayat": [
+        {
+          "id": "pay-demo-1",
+          "tanggal": "2026-12-10",
+          "jumlah": 3000000,
+          "metode": "Transfer Bank",
+          "catatan": "DP Awal"
+        },
+        {
+          "id": "pay-demo-2",
+          "tanggal": "2026-12-18",
+          "jumlah": 2000000,
+          "metode": "Tunai",
+          "catatan": "Termin kedua"
+        }
+      ]
+    },
+    "ppat-demo-3": {
+      "status": "sudah_dibayar",
+      "totalBiaya": 3000000,
+      "totalDibayar": 1499999,
+      "tanggalLunas": "2026-12-27",
+      "catatan": "",
+      "riwayat": [
+        {
+          "id": "pay-my5xb69z-dx74z",
+          "tanggal": "2026-12-27",
+          "jumlah": 1499999,
+          "metode": "Transfer Bank",
+          "catatan": "Pelunasan"
+        }
+      ]
+    },
+    "ppat-demo-4": {
+      "status": "lunas",
+      "totalBiaya": 4500000,
+      "totalDibayar": 4500000,
+      "tanggalLunas": "2026-12-16",
+      "catatan": "Lunas seluruhnya via transfer.",
+      "riwayat": [
+        {
+          "id": "pay-demo-4",
+          "tanggal": "2026-12-01",
+          "jumlah": 2000000,
+          "metode": "Transfer Bank",
+          "catatan": "DP Awal"
+        },
+        {
+          "id": "pay-demo-5",
+          "tanggal": "2026-12-16",
+          "jumlah": 2500000,
+          "metode": "Transfer Bank",
+          "catatan": "Pelunasan"
+        }
+      ]
+    }
+  }
 }
