@@ -10,10 +10,10 @@ Aplikasi web statis (HTML, CSS, JavaScript) yang bersih dan mudah digunakan untu
 4. **Berkas Selesai** — Ringkasan seluruh berkas yang tahapan instansinya sudah selesai, terhubung langsung ke **Pembayaran**.
 5. **Pembayaran** — Pantau status **Sebagian Dibayar** (lengkap dengan Total Biaya, Total Sudah Dibayarkan, dan Sisa Belum Dibayarkan) serta **Lunas**. Format nominal memakai pemisah ribuan (`1.000.000`), setiap perubahan status selalu meminta konfirmasi, dan mendukung **+ Tambah Pembayaran** dengan pencarian otomatis dari **No. Berkas**.
 
-## Login
+<!-- ## Login -->
 
-- **Nama Notaris:** `admin`
-- **Password:** `990123`
+<!-- - **Nama Notaris:** `admin`
+- **Password:** `990123` -->
 
 ## Mode Gelap
 
