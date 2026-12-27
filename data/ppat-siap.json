@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-27T14:22:52.801Z",
+  "updatedAt": "2026-12-27T14:23:04.953Z",
   "items": [
     {
       "id": "ppat-my5xp6e4-zod06",
@@ -73,8 +73,8 @@
           "id": "bphtb",
           "label": "BPHTB",
           "instansi": "Dispenda",
-          "checked": false,
-          "tanggal": "",
+          "checked": true,
+          "tanggal": "2026-12-27",
           "catatan": ""
         },
         {
