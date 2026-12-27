@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-27T13:23:54.123Z",
+  "updatedAt": "2026-12-27T13:24:38.727Z",
   "ppat": [
     {
       "id": "ppat-my5vpf49-3e4tl",
@@ -64,15 +64,15 @@
         {
           "id": "bphtb",
           "label": "BPHTB",
-          "checked": false,
-          "tanggal": "",
+          "checked": true,
+          "tanggal": "2026-12-27",
           "catatan": ""
         },
         {
           "id": "foto_ktp",
           "label": "Foto KTP",
-          "checked": false,
-          "tanggal": "",
+          "checked": true,
+          "tanggal": "2026-12-27",
           "catatan": ""
         },
         {
@@ -85,8 +85,8 @@
         {
           "id": "ktp_kuasa",
           "label": "KTP Kuasa",
-          "checked": false,
-          "tanggal": "",
+          "checked": true,
+          "tanggal": "2026-12-27",
           "catatan": ""
         }
       ],
