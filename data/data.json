@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-27T14:07:55.878Z",
+  "updatedAt": "2026-12-27T14:08:10.575Z",
   "ppat": [
     {
       "id": "ppat-my5wruhe-ct0d6",
@@ -1063,12 +1063,20 @@
         }
       },
       "pembayaran": {
-        "status": "sudah_dibayar",
+        "status": "lunas",
         "totalBiaya": 3000000,
-        "totalDibayar": 1500001,
-        "tanggalLunas": "",
+        "totalDibayar": 3000000,
+        "tanggalLunas": "2026-12-27",
         "catatan": "",
-        "riwayat": []
+        "riwayat": [
+          {
+            "id": "pay-my5xb69z-dx74z",
+            "tanggal": "2026-12-27",
+            "jumlah": 1499999,
+            "metode": "Transfer Bank",
+            "catatan": "Pelunasan"
+          }
+        ]
       }
     },
     {
