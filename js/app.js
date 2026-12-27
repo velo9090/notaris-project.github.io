@@ -73,6 +73,35 @@ function formatRupiah(num) {
   return 'Rp ' + n.toLocaleString('id-ID');
 }
 
+function formatThousands(val) {
+  const digits = String(val ?? '').replace(/\D/g, '');
+  if (!digits) return '';
+  return Number(digits).toLocaleString('id-ID');
+}
+
+function parseRupiahInput(val) {
+  const digits = String(val ?? '').replace(/\D/g, '');
+  return digits ? parseInt(digits, 10) : 0;
+}
+
+function bindRupiahInputs(scope = document) {
+  scope.querySelectorAll('.rupiah-input').forEach((inp) => {
+    if (inp.dataset.rupiahBound) return;
+    inp.dataset.rupiahBound = '1';
+    inp.addEventListener('input', () => {
+      const formatted = formatThousands(inp.value);
+      inp.value = formatted;
+    });
+  });
+}
+
+function instansiTagClass(instansi) {
+  const s = String(instansi || '').toLowerCase();
+  if (s === 'dispenda') return 'dispenda';
+  if (s === 'kpp') return 'kpp';
+  return 'bpn';
+}
+
 function formatDate(iso) {
   if (!iso) return '-';
   const parts = String(iso).split('-');
@@ -253,15 +282,40 @@ function renderAuthState() {
     appShell.classList.remove('hidden');
     document.getElementById('current-user-name').textContent = STATE.user.username;
     updateSidebarBadges();
-    const hasToken = Boolean(GitHubSync.getToken());
-    updateSyncIndicator(
-      hasToken && STATE.ghConfig?.lastPushAt ? 'synced' : 'local',
-      hasToken ? 'Sinkron otomatis aktif' : 'Tersimpan di perangkat'
-    );
     renderCurrentView();
+    syncLatestFromRemote({ silent: true });
   } else {
     appShell.classList.add('hidden');
     loginView.classList.remove('hidden');
+  }
+}
+
+async function syncLatestFromRemote({ silent = true } = {}) {
+  const cfg = STATE.ghConfig || GitHubSync.loadConfig();
+  const token = GitHubSync.getToken();
+  try {
+    const remote = await GitHubSync.pullPublicLatest(cfg, token);
+    if (!remote) return false;
+    const localTime = Date.parse(STATE.data?.updatedAt || '') || 0;
+    const remoteTime = Date.parse(remote.updatedAt || '') || 0;
+    const hasLocalRaw = Boolean(localStorage.getItem(STORAGE_KEY));
+
+    if (!hasLocalRaw || remoteTime > localTime) {
+      STATE.data = remote;
+      Store.save(STATE.data);
+      updateSidebarBadges();
+      if (STATE.user) {
+        renderCurrentView();
+        if (STATE.activeDetailId && !document.getElementById('ppat-detail-modal').classList.contains('hidden')) {
+          refreshDetailModal();
+        }
+      }
+      if (!silent) showToast('Data terbaru berhasil dimuat dari server.', 'success');
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
   }
 }
 
@@ -843,6 +897,7 @@ function renderPembayaranViewHTML() {
     <div class="panel">
       <div class="panel-header">
         <h3>Daftar Pembayaran (${rows.length})</h3>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-open-add-pembayaran">+ Tambah Pembayaran</button>
       </div>
       ${rows.length ? `
         <div class="table-wrap">
@@ -1026,12 +1081,12 @@ function renderPengaturanViewHTML() {
           </div>
           <div class="action-card">
             <div>
-              <h4>Muat Ulang Data Contoh / Kosongkan</h4>
-              <p>Kembalikan data demo atau hapus semua contoh sebelum pemakaian nyata.</p>
+              <h4>Reset Semua Data &amp; No. Berkas</h4>
+              <p>Hapus seluruh data testing agar <strong>No. Berkas otomatis</strong> kembali mulai dari <code>001</code> (ikut memperbarui data online jika sinkronisasi aktif).</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" id="btn-reset-demo">Reset Demo</button>
-              <button type="button" class="btn btn-danger-outline btn-sm" id="btn-clear-all">Kosongkan Semua</button>
+              <button type="button" class="btn btn-danger-outline btn-sm" id="btn-clear-all">Reset Semua Data &amp; ID</button>
             </div>
           </div>
 
@@ -1161,13 +1216,21 @@ function bindViewEvents() {
     });
   });
 
+  const addPayModalBtn = document.getElementById('btn-open-add-pembayaran');
+  if (addPayModalBtn) addPayModalBtn.addEventListener('click', openPembayaranAddModal);
+
   const clearBtn = document.getElementById('btn-clear-all');
   if (clearBtn) clearBtn.addEventListener('click', () => {
-    askConfirm('Kosongkan Semua Data', 'Semua catatan PPAT dan Notaris akan dihapus permanen. Pastikan sudah mengunduh cadangan.', () => {
-      STATE.data = Store.empty();
-      persistData('Semua data dikosongkan.', 'Kosongkan data');
-      renderCurrentView();
-    });
+    askConfirm(
+      'Reset Semua Data & ID',
+      'Apakah Anda yakin ingin menghapus semua data PPAT & Notaris dan mereset No. Berkas otomatis kembali ke 001? Data online juga akan diperbarui jika sinkronisasi aktif.',
+      () => {
+        STATE.data = Store.empty();
+        persistData('Semua data direset. No. Berkas dimulai kembali dari 001.', 'Reset semua data & No. Berkas');
+        renderCurrentView();
+      },
+      'Ya, Reset Semua'
+    );
   });
 
   // GitHub Settings
@@ -1298,27 +1361,72 @@ function checkAutoMoveToSelesai(rec) {
 }
 
 function markProcessStepDone(rec, stepKey) {
-  rec.proses[stepKey] = {
-    ...(rec.proses[stepKey] || {}),
-    status: 'selesai',
-    updatedAt: rec.proses[stepKey]?.updatedAt || todayISO()
+  const execute = () => {
+    rec.proses[stepKey] = {
+      ...(rec.proses[stepKey] || {}),
+      status: 'selesai',
+      updatedAt: rec.proses[stepKey]?.updatedAt || todayISO()
+    };
+    const moved = checkAutoMoveToSelesai(rec);
+    const stepName = PROCESS_STEPS.find((s) => s.key === stepKey)?.label || stepKey;
+    const msg = moved
+      ? `Semua tahap selesai! "${rec.namaClient}" otomatis masuk ke Berkas Selesai.`
+      : `Tahap ${stepName} dikonfirmasi selesai.`;
+    persistData(msg, `Selesai tahap ${stepName} - ${rec.namaClient}`);
+    if (STATE.activeDetailId === rec.id) {
+      if (moved) STATE.activeDetailTab = 'selesai-berkas';
+      refreshDetailModal();
+    }
+    renderCurrentView();
   };
-  const moved = checkAutoMoveToSelesai(rec);
-  const stepName = PROCESS_STEPS.find((s) => s.key === stepKey)?.label || stepKey;
-  const msg = moved
-    ? `Semua tahap selesai! "${rec.namaClient}" otomatis masuk ke Berkas Selesai.`
-    : `Tahap ${stepName} dikonfirmasi selesai.`;
-  persistData(msg, `Selesai tahap ${stepName} - ${rec.namaClient}`);
-  if (STATE.activeDetailId === rec.id) {
-    if (moved) STATE.activeDetailTab = 'selesai-berkas';
-    refreshDetailModal();
+
+  if (stepKey === 'bpn') {
+    const missingDocs = getUncheckedLabels(rec.berkasSiap);
+    const dispendaDone = rec.proses.dispenda?.status === 'selesai';
+    const kppDone = rec.proses.kpp?.status === 'selesai';
+    if (missingDocs.length > 0 || !dispendaDone || !kppDone) {
+      const notes = [];
+      if (!dispendaDone) notes.push('Dispenda belum selesai');
+      if (!kppDone) notes.push('KPP belum selesai');
+      if (missingDocs.length > 0) notes.push(`berkas belum diceklis: ${missingDocs.join(', ')}`);
+      askConfirm(
+        'Konfirmasi Selesai BPN',
+        `Perhatian: ${notes.join('; ')}. Apakah Anda yakin ingin tetap menandai BPN selesai?`,
+        execute,
+        'Ya, Tandai Selesai',
+        'btn-primary'
+      );
+      return;
+    }
   }
-  renderCurrentView();
+  execute();
 }
 
 /* ========================
    PPAT CREATE / EDIT MODAL
    ======================== */
+function readSertifikatFromForm() {
+  return {
+    jenis: document.getElementById('ppat-sert-jenis').value || 'SHM',
+    jenisCustom: document.getElementById('ppat-sert-jenis-custom').value.trim(),
+    nomor: document.getElementById('ppat-sert-nomor').value.trim(),
+    kelurahan: document.getElementById('ppat-sert-kelurahan').value.trim()
+  };
+}
+
+function syncSertifikatPreview() {
+  const sert = readSertifikatFromForm();
+  const customWrap = document.getElementById('ppat-sert-custom-wrap');
+  const nomorInput = document.getElementById('ppat-sert-nomor');
+  customWrap.classList.toggle('hidden', sert.jenis !== 'Lainnya');
+  if (sert.jenis === 'NIB') nomorInput.placeholder = 'Contoh: 10.02.01.03.00456 (NIB Elektronik)';
+  else if (sert.jenis === 'SHM') nomorInput.placeholder = 'Contoh: 023211';
+  else if (sert.jenis === 'SHGB') nomorInput.placeholder = 'Contoh: 00891';
+  else nomorInput.placeholder = 'Masukkan nomor sertifikat';
+  const out = formatSertifikat(sert);
+  document.getElementById('ppat-sert-preview').textContent = out || '-';
+}
+
 function openPpatFormModal(editId = null) {
   const form = document.getElementById('ppat-form');
   form.reset();
@@ -1333,16 +1441,25 @@ function openPpatFormModal(editId = null) {
     document.getElementById('ppat-no-hp').value = rec.noHp;
     document.getElementById('ppat-tanggal-masuk').value = rec.tanggalMasuk;
     document.getElementById('ppat-no-berkas').value = rec.noBerkas;
-    document.getElementById('ppat-lokasi').value = rec.lokasiObjek;
+    const sert = rec.sertifikat || parseLokasiObjek(rec.lokasiObjek);
+    document.getElementById('ppat-sert-jenis').value = sert.jenis || 'SHM';
+    document.getElementById('ppat-sert-jenis-custom').value = sert.jenisCustom || '';
+    document.getElementById('ppat-sert-nomor').value = sert.nomor || '';
+    document.getElementById('ppat-sert-kelurahan').value = sert.kelurahan || '';
     document.getElementById('ppat-catatan').value = rec.catatanAwal;
     STATE.draftMasukAttachments = rec.berkasMasuk.map((x) => ({ ...x }));
   } else {
     document.getElementById('ppat-modal-title').textContent = 'Tambah Berkas Masuk';
     document.getElementById('ppat-tanggal-masuk').value = todayISO();
     document.getElementById('ppat-no-berkas').value = Store.nextNoBerkas(STATE.data, 'PPAT');
+    document.getElementById('ppat-sert-jenis').value = 'SHM';
+    document.getElementById('ppat-sert-jenis-custom').value = '';
+    document.getElementById('ppat-sert-nomor').value = '';
+    document.getElementById('ppat-sert-kelurahan').value = '';
     STATE.draftMasukAttachments = createDefaultMasukItems();
   }
 
+  syncSertifikatPreview();
   renderFormLampiranList();
   openModal('ppat-form-modal');
 }
@@ -1393,13 +1510,15 @@ function handlePpatFormSubmit(e) {
   const namaClient = document.getElementById('ppat-nama-client').value.trim();
   if (!namaClient) return;
 
+  const sertifikat = readSertifikatFromForm();
   const payload = {
     namaClient,
     keperluan: document.getElementById('ppat-keperluan').value,
     noHp: document.getElementById('ppat-no-hp').value.trim(),
     tanggalMasuk: document.getElementById('ppat-tanggal-masuk').value || todayISO(),
     noBerkas: document.getElementById('ppat-no-berkas').value.trim() || Store.nextNoBerkas(STATE.data, 'PPAT'),
-    lokasiObjek: document.getElementById('ppat-lokasi').value.trim(),
+    sertifikat,
+    lokasiObjek: formatSertifikat(sertifikat),
     catatanAwal: document.getElementById('ppat-catatan').value.trim()
   };
 
@@ -1559,22 +1678,20 @@ function renderDetailSiapHTML(rec) {
       <div class="client-docs-list">${clientDocsHTML}</div>
     </div>
 
-    ${rec.tahap === 'siap' ? (allComplete ? `
-      <div class="ready-callout">
-        <span>Semua berkas pengajuan sudah lengkap (${stat.done}/${stat.total}). Siap diproses ke Dispenda, KPP &amp; BPN.</span>
-        <button type="button" class="btn btn-success btn-sm" data-move-stage="diproses">Kirim ke Dispenda, KPP &amp; BPN →</button>
+    ${rec.tahap === 'siap' ? `
+      <div class="ready-callout" style="${allComplete ? '' : 'background:var(--blue-bg);border-color:var(--border-strong);color:var(--blue);'}">
+        <span>${allComplete
+          ? `Semua berkas pengajuan sudah lengkap (${stat.done}/${stat.total}). Siap dikirim ke Dispenda, KPP &amp; BPN.`
+          : `Berkas siap (${stat.done}/${stat.total}). Dokumen seperti PBB, BPHTB (Dispenda) dan PPh (KPP) juga bisa dicentang langsung saat berada di menu Sedang Diproses.`
+        }</span>
+        <button type="button" class="btn ${allComplete ? 'btn-success' : 'btn-primary'} btn-sm" data-move-stage="diproses">Kirim ke Sedang Diproses →</button>
       </div>
-    ` : `
-      <div class="pending-callout">
-        <span>Lengkapi berkas pengajuan ke kantor terkait (${stat.done}/${stat.total}). Kurang: <strong>${esc(missing.join(', '))}</strong></span>
-        <button type="button" class="btn btn-outline btn-sm" disabled>Kirim ke Sedang Diproses</button>
-      </div>
-    `) : ''}
+    ` : ''}
 
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
       <div>
         <h4>Kelengkapan untuk Diproses ke Dispenda, KPP &amp; BPN</h4>
-        <p class="muted-text">${stat.done} dari ${stat.total} berkas siap. Perubahan tersimpan otomatis.</p>
+        <p class="muted-text">${stat.done} dari ${stat.total} berkas siap. Perubahan tersimpan otomatis &amp; terhubung ke menu Sedang Diproses.</p>
       </div>
       <button type="button" class="btn btn-outline btn-sm" data-move-stage="masuk">← Kembali ke Berkas Masuk</button>
     </div>
@@ -1584,6 +1701,19 @@ function renderDetailSiapHTML(rec) {
 
 function renderDetailProsesHTML(rec) {
   const doneCount = countStepsDone(rec);
+  const siapStat = countChecked(rec.berkasSiap);
+  const docsChecklistHTML = rec.berkasSiap.map((item, idx) => `
+    <div class="check-item ${item.checked ? 'checked' : ''}" style="padding:10px 12px;">
+      <input type="checkbox" data-siap-check="${idx}" ${item.checked ? 'checked' : ''} />
+      <div class="check-item-content">
+        <div class="check-item-title">
+          <span>${esc(item.label)}</span>
+          <span class="instansi-tag ${instansiTagClass(item.instansi)}">${esc(item.instansi || 'BPN')}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
   const boxes = PROCESS_STEPS.map((step, idx) => {
     const data = rec.proses[step.key] || { status: 'menunggu', catatan: '', updatedAt: '' };
     return `
@@ -1617,10 +1747,16 @@ function renderDetailProsesHTML(rec) {
   }).join('');
 
   return `
+    <div class="proses-docs-panel">
+      <h5>Checklist Berkas Sudah Siap (${siapStat.done}/${siapStat.total})</h5>
+      <p class="proses-docs-sub">Centang berkas saat diurus di kantor terkait (mis. PBB &amp; BPHTB di Dispenda, PPh/SSP di KPP). Setelah lengkap, berkas siap diantar ke BPN.</p>
+      <div class="checklist-grid">${docsChecklistHTML}</div>
+    </div>
+
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
       <div>
-        <h4>Tahapan Proses (${doneCount}/3 Selesai)</h4>
-        <p class="muted-text">Jika ketiga tahap sudah berstatus <strong>Selesai</strong>, berkas otomatis berpindah ke <strong>Berkas Selesai</strong>.</p>
+        <h4>Tahapan Proses Instansi (${doneCount}/3 Selesai)</h4>
+        <p class="muted-text">Jika Dispenda, KPP, dan BPN sudah berstatus <strong>Selesai</strong>, berkas otomatis berpindah ke <strong>Berkas Selesai</strong>.</p>
       </div>
       <button type="button" class="btn btn-primary btn-sm" id="btn-save-proses">Simpan Semua Proses</button>
     </div>
@@ -1719,7 +1855,7 @@ function renderDetailPembayaranHTML(rec) {
           </div>
           <div class="form-group">
             <label for="pay-total-biaya">Total Biaya (Rp)</label>
-            <input id="pay-total-biaya" type="number" min="0" step="1000" value="${pay.totalBiaya}" />
+            <input id="pay-total-biaya" type="text" inputmode="numeric" class="rupiah-input" value="${formatThousands(pay.totalBiaya)}" placeholder="Contoh: 7.500.000" />
           </div>
           <div class="form-group">
             <label for="pay-tgl-lunas">Tanggal Lunas</label>
@@ -1743,7 +1879,7 @@ function renderDetailPembayaranHTML(rec) {
         <form id="form-add-payment" class="form-grid-3" style="align-items:end;margin-bottom:14px;">
           <div class="form-group" style="margin-bottom:0;">
             <label for="add-pay-amount">Jumlah Dibayar (Rp)</label>
-            <input id="add-pay-amount" type="number" min="1" step="1000" placeholder="2500000" required />
+            <input id="add-pay-amount" type="text" inputmode="numeric" class="rupiah-input" placeholder="Contoh: 1.000.000" required />
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label for="add-pay-date">Tanggal</label>
@@ -1773,6 +1909,7 @@ function renderDetailPembayaranHTML(rec) {
 
 function bindDetailEvents(rec) {
   const body = document.getElementById('detail-tab-body');
+  bindRupiahInputs(body);
 
   body.querySelectorAll('[data-switch-detail-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1784,18 +1921,11 @@ function bindDetailEvents(rec) {
   body.querySelectorAll('[data-move-stage]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.moveStage;
-      if (target === 'diproses') {
-        const missing = getUncheckedLabels(rec.berkasSiap);
-        if (missing.length > 0) {
-          showToast(`Lengkapi dulu berkas pengajuan: ${missing.join(', ')}.`, 'warning');
-          return;
-        }
-      }
       rec.tahap = target;
       STATE.activeDetailTab = target;
       persistData(
         target === 'diproses'
-          ? `Berkas "${rec.namaClient}" dikirim untuk diproses ke Dispenda, KPP & BPN.`
+          ? `Berkas "${rec.namaClient}" dikirim ke menu Sedang Diproses.`
           : `Berkas dipindahkan ke ${stageBadgeInfo(target).label}.`,
         `Pindah tahap ${rec.namaClient}`
       );
@@ -1948,79 +2078,172 @@ function bindDetailEvents(rec) {
     });
   });
 
-  // Pembayaran
+  // Pembayaran (dengan konfirmasi setiap kali status berubah + format ribuan)
+  const payStatusSel = document.getElementById('pay-status-select');
+  if (payStatusSel) {
+    payStatusSel.addEventListener('change', (e) => {
+      const nextStatus = e.target.value;
+      const oldStatus = rec.pembayaran.status || 'belum_lunas';
+      if (nextStatus === oldStatus) return;
+      const oldLabel = paymentBadgeInfo(oldStatus).label;
+      const newLabel = paymentBadgeInfo(nextStatus).label;
+      // Revert sementara sampai user mengonfirmasi
+      e.target.value = oldStatus;
+      askConfirm(
+        'Ubah Status Pembayaran',
+        `Apakah Anda yakin ingin mengubah status pembayaran "${rec.namaClient}" dari ${oldLabel} menjadi ${newLabel}?`,
+        () => {
+          rec.pembayaran.status = nextStatus;
+          rec.pembayaran.totalBiaya = parseRupiahInput(document.getElementById('pay-total-biaya')?.value);
+          if (nextStatus === 'lunas') {
+            if (rec.pembayaran.totalBiaya > 0 && rec.pembayaran.riwayat.length === 0) {
+              rec.pembayaran.totalDibayar = rec.pembayaran.totalBiaya;
+            }
+            if (!rec.pembayaran.tanggalLunas) rec.pembayaran.tanggalLunas = todayISO();
+          }
+          persistData(`Status pembayaran diubah menjadi ${newLabel}.`, `Status bayar ${rec.namaClient} -> ${newLabel}`);
+          refreshDetailModal();
+          renderCurrentView();
+        },
+        'Ya, Ubah Status',
+        'btn-primary'
+      );
+    });
+  }
+
   const savePayBtn = document.getElementById('btn-save-pay-meta');
   if (savePayBtn) savePayBtn.addEventListener('click', () => {
-    rec.pembayaran.status = document.getElementById('pay-status-select').value;
-    rec.pembayaran.totalBiaya = Math.max(0, Number(document.getElementById('pay-total-biaya').value) || 0);
-    rec.pembayaran.tanggalLunas = document.getElementById('pay-tgl-lunas').value;
-    rec.pembayaran.catatan = document.getElementById('pay-catatan').value.trim();
-    if (rec.pembayaran.status === 'lunas' && rec.pembayaran.totalBiaya > 0) {
-      if (rec.pembayaran.riwayat.length === 0) rec.pembayaran.totalDibayar = rec.pembayaran.totalBiaya;
-      if (!rec.pembayaran.tanggalLunas) rec.pembayaran.tanggalLunas = todayISO();
+    const nextStatus = document.getElementById('pay-status-select').value;
+    const oldStatus = rec.pembayaran.status || 'belum_lunas';
+    const nextBiaya = parseRupiahInput(document.getElementById('pay-total-biaya').value);
+    const nextTgl = document.getElementById('pay-tgl-lunas').value;
+    const nextNote = document.getElementById('pay-catatan').value.trim();
+
+    const applySave = () => {
+      rec.pembayaran.status = nextStatus;
+      rec.pembayaran.totalBiaya = nextBiaya;
+      rec.pembayaran.tanggalLunas = nextTgl;
+      rec.pembayaran.catatan = nextNote;
+      if (rec.pembayaran.status === 'lunas' && rec.pembayaran.totalBiaya > 0) {
+        if (rec.pembayaran.riwayat.length === 0) rec.pembayaran.totalDibayar = rec.pembayaran.totalBiaya;
+        if (!rec.pembayaran.tanggalLunas) rec.pembayaran.tanggalLunas = todayISO();
+      }
+      persistData('Pengaturan pembayaran tersimpan.', `Update pembayaran ${rec.namaClient}`);
+      refreshDetailModal();
+      renderCurrentView();
+    };
+
+    if (nextStatus !== oldStatus) {
+      askConfirm(
+        'Ubah Status Pembayaran',
+        `Apakah Anda yakin ingin mengubah status pembayaran "${rec.namaClient}" menjadi ${paymentBadgeInfo(nextStatus).label}?`,
+        applySave,
+        'Ya, Simpan',
+        'btn-primary'
+      );
+    } else {
+      applySave();
     }
-    persistData('Pengaturan pembayaran tersimpan.', `Update pembayaran ${rec.namaClient}`);
-    refreshDetailModal();
-    renderCurrentView();
   });
 
   const markLunasBtn = document.getElementById('btn-mark-lunas');
   if (markLunasBtn) markLunasBtn.addEventListener('click', () => {
-    const computed = computePayment(rec);
-    const totalBiaya = Math.max(computed.totalBiaya, Number(document.getElementById('pay-total-biaya').value) || 0);
-    rec.pembayaran.totalBiaya = totalBiaya;
-    const sisa = Math.max(0, totalBiaya - computed.totalDibayar);
-    if (sisa > 0) {
-      rec.pembayaran.riwayat.push({
-        id: makeId('pay'),
-        tanggal: todayISO(),
-        jumlah: sisa,
-        metode: 'Transfer Bank',
-        catatan: 'Pelunasan'
-      });
-    }
-    rec.pembayaran.totalDibayar = totalBiaya;
-    rec.pembayaran.status = 'lunas';
-    rec.pembayaran.tanggalLunas = todayISO();
-    persistData('Pembayaran ditandai Lunas.', `Pelunasan ${rec.namaClient}`);
-    refreshDetailModal();
-    renderCurrentView();
+    askConfirm(
+      'Tandai Lunas',
+      `Apakah Anda yakin ingin mengubah status pembayaran "${rec.namaClient}" menjadi Lunas?`,
+      () => {
+        const computed = computePayment(rec);
+        const totalBiaya = Math.max(computed.totalBiaya, parseRupiahInput(document.getElementById('pay-total-biaya').value));
+        rec.pembayaran.totalBiaya = totalBiaya;
+        const sisa = Math.max(0, totalBiaya - computed.totalDibayar);
+        if (sisa > 0) {
+          rec.pembayaran.riwayat.push({
+            id: makeId('pay'),
+            tanggal: todayISO(),
+            jumlah: sisa,
+            metode: 'Transfer Bank',
+            catatan: 'Pelunasan'
+          });
+        }
+        rec.pembayaran.totalDibayar = totalBiaya;
+        rec.pembayaran.status = 'lunas';
+        rec.pembayaran.tanggalLunas = todayISO();
+        persistData('Pembayaran ditandai Lunas.', `Pelunasan ${rec.namaClient}`);
+        refreshDetailModal();
+        renderCurrentView();
+      },
+      'Ya, Tandai Lunas',
+      'btn-success'
+    );
   });
 
   const addPayForm = document.getElementById('form-add-payment');
   if (addPayForm) addPayForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    const jumlah = Math.max(0, Number(document.getElementById('add-pay-amount').value) || 0);
-    if (jumlah <= 0) return;
+    const jumlah = parseRupiahInput(document.getElementById('add-pay-amount').value);
+    if (jumlah <= 0) {
+      showToast('Masukkan jumlah dibayar yang valid.', 'warning');
+      return;
+    }
     const tanggal = document.getElementById('add-pay-date').value || todayISO();
     const metode = document.getElementById('add-pay-method').value;
     const catatan = document.getElementById('add-pay-note').value.trim();
+    const totalBiaya = parseRupiahInput(document.getElementById('pay-total-biaya').value) || rec.pembayaran.totalBiaya || 0;
+    const prevStatus = computePayment(rec).status;
 
-    rec.pembayaran.totalBiaya = Math.max(0, Number(document.getElementById('pay-total-biaya').value) || rec.pembayaran.totalBiaya || 0);
-    rec.pembayaran.riwayat.push({ id: makeId('pay'), tanggal, jumlah, metode, catatan });
-    const updated = computePayment(rec);
-    rec.pembayaran.totalDibayar = updated.totalDibayar;
-    if (updated.totalBiaya > 0 && updated.sisa === 0) {
-      rec.pembayaran.status = 'lunas';
-      rec.pembayaran.tanggalLunas = tanggal;
+    const previewTotal = computePayment({
+      pembayaran: {
+        ...rec.pembayaran,
+        totalBiaya,
+        riwayat: [...rec.pembayaran.riwayat, { jumlah }]
+      }
+    });
+    const nextStatus = (totalBiaya > 0 && previewTotal.sisa === 0) ? 'lunas' : 'sudah_dibayar';
+
+    const applyAdd = () => {
+      rec.pembayaran.totalBiaya = totalBiaya;
+      rec.pembayaran.riwayat.push({ id: makeId('pay'), tanggal, jumlah, metode, catatan });
+      const updated = computePayment(rec);
+      rec.pembayaran.totalDibayar = updated.totalDibayar;
+      rec.pembayaran.status = nextStatus;
+      if (nextStatus === 'lunas') rec.pembayaran.tanggalLunas = tanggal;
+      persistData(`Pembayaran ${formatRupiah(jumlah)} tercatat.`, `Catat pembayaran ${rec.namaClient}`);
+      refreshDetailModal();
+      renderCurrentView();
+    };
+
+    if (nextStatus !== prevStatus) {
+      askConfirm(
+        'Konfirmasi Pembayaran',
+        `Apakah Anda yakin ingin mencatat pembayaran ${formatRupiah(jumlah)} dan mengubah status menjadi ${paymentBadgeInfo(nextStatus).label}?`,
+        applyAdd,
+        'Ya, Catat',
+        'btn-primary'
+      );
     } else {
-      rec.pembayaran.status = 'sudah_dibayar';
+      applyAdd();
     }
-    persistData('Pembayaran baru tercatat.', `Catat pembayaran ${rec.namaClient}`);
-    refreshDetailModal();
-    renderCurrentView();
   });
 
   body.querySelectorAll('[data-remove-pay]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      rec.pembayaran.riwayat = rec.pembayaran.riwayat.filter((x) => x.id !== btn.dataset.removePay);
-      const updated = computePayment(rec);
-      rec.pembayaran.totalDibayar = updated.totalDibayar;
-      if (updated.totalDibayar === 0) rec.pembayaran.status = 'belum_lunas';
-      else if (updated.sisa > 0) rec.pembayaran.status = 'sudah_dibayar';
-      persistData('Riwayat pembayaran dihapus.', `Hapus pembayaran ${rec.namaClient}`);
-      refreshDetailModal();
-      renderCurrentView();
+      const targetPay = rec.pembayaran.riwayat.find((x) => x.id === btn.dataset.removePay);
+      if (!targetPay) return;
+      askConfirm(
+        'Hapus Riwayat Pembayaran',
+        `Apakah Anda yakin ingin menghapus catatan pembayaran sebesar ${formatRupiah(targetPay.jumlah)}?`,
+        () => {
+          rec.pembayaran.riwayat = rec.pembayaran.riwayat.filter((x) => x.id !== btn.dataset.removePay);
+          const updated = computePayment(rec);
+          rec.pembayaran.totalDibayar = updated.totalDibayar;
+          if (updated.totalDibayar === 0) rec.pembayaran.status = 'belum_lunas';
+          else if (updated.sisa > 0) rec.pembayaran.status = 'sudah_dibayar';
+          persistData('Riwayat pembayaran dihapus.', `Hapus pembayaran ${rec.namaClient}`);
+          refreshDetailModal();
+          renderCurrentView();
+        },
+        'Ya, Hapus'
+      );
     });
   });
 }
@@ -2143,6 +2366,106 @@ function handleNotarisFormSubmit(e) {
 }
 
 /* ========================
+   TAMBAH PEMBAYARAN MODAL (LOOKUP NO. BERKAS)
+   ======================== */
+function openPembayaranAddModal() {
+  const form = document.getElementById('pembayaran-add-form');
+  form.reset();
+  const dl = document.getElementById('pay-no-berkas-list');
+  dl.innerHTML = STATE.data.ppat
+    .map((r) => `<option value="${esc(r.noBerkas)}">${esc(r.namaClient)} — ${esc(r.lokasiObjek || r.keperluan)}</option>`)
+    .join('');
+  document.getElementById('pay-add-tanggal').value = todayISO();
+  syncPembayaranLookupFields();
+  bindRupiahInputs(form);
+  openModal('pembayaran-add-modal');
+}
+
+function syncPembayaranLookupFields() {
+  const rawId = document.getElementById('pay-add-no-berkas').value.trim();
+  const namaEl = document.getElementById('pay-add-nama');
+  const kepEl = document.getElementById('pay-add-keperluan');
+  const shmEl = document.getElementById('pay-add-shm');
+  const hpEl = document.getElementById('pay-add-hp');
+  const totalEl = document.getElementById('pay-add-total-biaya');
+  const statusEl = document.getElementById('pay-add-lookup-status');
+
+  const match = rawId
+    ? STATE.data.ppat.find((r) => r.noBerkas.toLowerCase() === rawId.toLowerCase())
+    : null;
+
+  if (match) {
+    namaEl.value = match.namaClient || '';
+    kepEl.value = match.keperluan || '';
+    shmEl.value = match.lokasiObjek || '-';
+    hpEl.value = match.noHp || '-';
+    const pay = computePayment(match);
+    if (pay.totalBiaya > 0) totalEl.value = formatThousands(pay.totalBiaya);
+    statusEl.textContent = `Data ditemukan: ${match.namaClient} (${match.noBerkas}).`;
+    statusEl.style.color = 'var(--green)';
+  } else {
+    namaEl.value = '';
+    kepEl.value = '';
+    shmEl.value = '';
+    hpEl.value = '';
+    if (!rawId) {
+      statusEl.textContent = 'Ketik atau pilih No. Berkas dari daftar untuk mengisi data otomatis (jika dikosongkan, otomatis memilih berkas belum lunas terbaru).';
+      statusEl.style.color = 'var(--text-muted)';
+    } else {
+      statusEl.textContent = 'No. Berkas tidak ditemukan. Pastikan ID sesuai daftar berkas.';
+      statusEl.style.color = 'var(--amber)';
+    }
+  }
+}
+
+function handlePembayaranAddSubmit(e) {
+  e.preventDefault();
+  const rawId = document.getElementById('pay-add-no-berkas').value.trim();
+  let rec = rawId
+    ? STATE.data.ppat.find((r) => r.noBerkas.toLowerCase() === rawId.toLowerCase())
+    : null;
+
+  if (!rawId && STATE.data.ppat.length > 0) {
+    // Jika dikosongkan, pakai berkas paling baru yang belum lunas / pertama
+    rec = STATE.data.ppat.find((r) => computePayment(r).status !== 'lunas') || STATE.data.ppat[0];
+  }
+
+  if (!rec) {
+    showToast('No. Berkas tidak ditemukan. Tambahkan berkas di menu Berkas Masuk terlebih dahulu.', 'warning');
+    return;
+  }
+
+  const totalBiaya = parseRupiahInput(document.getElementById('pay-add-total-biaya').value) || computePayment(rec).totalBiaya;
+  const dibayar = parseRupiahInput(document.getElementById('pay-add-dibayar').value);
+  const metode = document.getElementById('pay-add-metode').value;
+  const tanggal = document.getElementById('pay-add-tanggal').value || todayISO();
+  const catatan = document.getElementById('pay-add-catatan').value.trim() || 'Pembayaran';
+
+  const nextRiwayat = dibayar > 0
+    ? [...rec.pembayaran.riwayat, { id: makeId('pay'), tanggal, jumlah: dibayar, metode, catatan }]
+    : [...rec.pembayaran.riwayat];
+  const nextCalc = computePayment({ pembayaran: { ...rec.pembayaran, totalBiaya, riwayat: nextRiwayat } });
+  const nextStatusLabel = paymentBadgeInfo(nextCalc.status).label;
+
+  askConfirm(
+    'Simpan Data Pembayaran',
+    `Apakah Anda yakin ingin menyimpan pembayaran untuk "${rec.namaClient}" (${rec.noBerkas}) dengan status ${nextStatusLabel}?`,
+    () => {
+      rec.pembayaran.totalBiaya = totalBiaya;
+      rec.pembayaran.riwayat = nextRiwayat;
+      rec.pembayaran.totalDibayar = nextCalc.totalDibayar;
+      rec.pembayaran.status = nextCalc.status;
+      if (nextCalc.status === 'lunas') rec.pembayaran.tanggalLunas = tanggal;
+      closeModal('pembayaran-add-modal');
+      persistData(`Pembayaran "${rec.namaClient}" berhasil disimpan.`, `Tambah pembayaran ${rec.namaClient}`);
+      renderCurrentView();
+    },
+    'Ya, Simpan',
+    'btn-primary'
+  );
+}
+
+/* ========================
    INITIALIZATION
    ======================== */
 document.addEventListener('DOMContentLoaded', () => {
@@ -2151,6 +2474,8 @@ document.addEventListener('DOMContentLoaded', () => {
   STATE.ghConfig = GitHubSync.loadConfig();
   checkSession();
   renderAuthState();
+  bindRupiahInputs(document);
+  syncLatestFromRemote({ silent: true });
 
   document.getElementById('login-theme-btn').addEventListener('click', toggleTheme);
   document.getElementById('theme-toggle-btn').addEventListener('click', toggleTheme);
@@ -2241,6 +2566,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('ppat-form').addEventListener('submit', handlePpatFormSubmit);
   document.getElementById('notaris-form').addEventListener('submit', handleNotarisFormSubmit);
+  document.getElementById('pembayaran-add-form').addEventListener('submit', handlePembayaranAddSubmit);
+  document.getElementById('pay-add-no-berkas').addEventListener('input', syncPembayaranLookupFields);
+
+  ['ppat-sert-jenis', 'ppat-sert-jenis-custom', 'ppat-sert-nomor', 'ppat-sert-kelurahan'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', syncSertifikatPreview);
+  });
 
   document.querySelectorAll('.detail-tab').forEach((tab) => {
     tab.addEventListener('click', () => {

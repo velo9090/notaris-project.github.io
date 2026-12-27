@@ -233,11 +233,40 @@
           </div>
           <div class="form-group">
             <label for="ppat-no-berkas">No. Berkas (otomatis jika kosong)</label>
-            <input id="ppat-no-berkas" type="text" placeholder="PPAT-2026-001" />
+            <input id="ppat-no-berkas" type="text" placeholder="Otomatis: PPAT-2026-001" />
           </div>
           <div class="form-group">
-            <label for="ppat-lokasi">Lokasi / No. Sertifikat Tanah</label>
-            <input id="ppat-lokasi" type="text" placeholder="Contoh: SHM 01234 / Kel. Sukamaju" />
+            <label for="ppat-sert-jenis">Jenis Sertifikat Tanah</label>
+            <select id="ppat-sert-jenis">
+              <option value="SHM">SHM (Hak Milik)</option>
+              <option value="NIB">NIB (Sertifikat Elektronik)</option>
+              <option value="SHGB">SHGB (Hak Guna Bangunan)</option>
+              <option value="SHP">SHP (Hak Pakai)</option>
+              <option value="HGU">HGU (Hak Guna Usaha)</option>
+              <option value="Letter C">Girik / Letter C</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sertifikat-builder">
+          <div id="ppat-sert-custom-wrap" class="form-group hidden">
+            <label for="ppat-sert-jenis-custom">Nama Jenis Lainnya</label>
+            <input id="ppat-sert-jenis-custom" type="text" placeholder="Contoh: AJB / SHMRS" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="ppat-sert-nomor">Nomor Sertifikat / NIB</label>
+              <input id="ppat-sert-nomor" type="text" placeholder="Contoh: 023211" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="ppat-sert-kelurahan">Kelurahan</label>
+              <input id="ppat-sert-kelurahan" type="text" placeholder="Contoh: Sukamaju" />
+            </div>
+          </div>
+          <div class="sertifikat-preview">
+            <span class="muted-text">Hasil format:</span>
+            <strong id="ppat-sert-preview">-</strong>
           </div>
         </div>
 
@@ -351,6 +380,86 @@
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" data-close-modal="notaris-form-modal">Batal</button>
           <button type="submit" class="btn btn-primary">Simpan Akta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH DATA PEMBAYARAN (LOOKUP NO. BERKAS) -->
+  <div id="pembayaran-add-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pay-add-modal-title">
+    <div class="modal-backdrop" data-close-modal="pembayaran-add-modal"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="pay-add-modal-title">Tambah Data Pembayaran</h3>
+          <p class="muted-text">Isi ID pada No. Berkas untuk mengisi otomatis nama, sertifikat, no. telp, dan keperluan.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="pembayaran-add-modal" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="pembayaran-add-form" class="modal-body">
+        <div class="form-group">
+          <label for="pay-add-no-berkas">No. Berkas / ID (otomatis jika kosong)</label>
+          <input id="pay-add-no-berkas" type="text" list="pay-no-berkas-list" placeholder="Pilih atau ketik No. Berkas (mis. PPAT-2026-001)" autocomplete="off" />
+          <datalist id="pay-no-berkas-list"></datalist>
+          <span id="pay-add-lookup-status" class="muted-text" style="font-size:12px;"></span>
+        </div>
+
+        <div class="pay-lookup-card">
+          <div class="form-grid-2">
+            <div class="form-group" style="margin-bottom:10px;">
+              <label for="pay-add-nama">Nama Client</label>
+              <input id="pay-add-nama" type="text" placeholder="Otomatis terisi dari No. Berkas" readonly />
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <label for="pay-add-keperluan">Keperluan</label>
+              <input id="pay-add-keperluan" type="text" placeholder="Otomatis terisi" readonly />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="pay-add-shm">Sertifikat (SHM / NIB / SHGB)</label>
+              <input id="pay-add-shm" type="text" placeholder="Otomatis terisi" readonly />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="pay-add-hp">No. Telepon</label>
+              <input id="pay-add-hp" type="text" placeholder="Otomatis terisi" readonly />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-3 mt-16">
+          <div class="form-group">
+            <label for="pay-add-total-biaya">Total Biaya (Rp)</label>
+            <input id="pay-add-total-biaya" type="text" inputmode="numeric" class="rupiah-input" placeholder="Contoh: 7.500.000" />
+          </div>
+          <div class="form-group">
+            <label for="pay-add-dibayar">Jumlah Dibayar (Rp)</label>
+            <input id="pay-add-dibayar" type="text" inputmode="numeric" class="rupiah-input" placeholder="Contoh: 1.000.000" />
+          </div>
+          <div class="form-group">
+            <label for="pay-add-metode">Metode</label>
+            <select id="pay-add-metode">
+              <option value="Transfer Bank">Transfer Bank</option>
+              <option value="Tunai">Tunai</option>
+              <option value="QRIS">QRIS</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="pay-add-tanggal">Tanggal</label>
+            <input id="pay-add-tanggal" type="date" />
+          </div>
+          <div class="form-group">
+            <label for="pay-add-catatan">Catatan</label>
+            <input id="pay-add-catatan" type="text" placeholder="Contoh: DP awal / Pelunasan" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="pembayaran-add-modal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Pembayaran</button>
         </div>
       </form>
     </div>

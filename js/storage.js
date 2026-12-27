@@ -14,12 +14,13 @@ const DEFAULT_BERKAS_MASUK = [
 ];
 
 const DEFAULT_BERKAS_SIAP = [
-  { id: 'akta', label: 'Akta Balik Nama' },
-  { id: 'pbb_siap', label: 'PBB' },
-  { id: 'bphtb', label: 'BPHTB' },
-  { id: 'foto_ktp', label: 'Foto KTP' },
-  { id: 'surat_kuasa', label: 'Surat Kuasa' },
-  { id: 'ktp_kuasa', label: 'KTP Kuasa' }
+  { id: 'akta', label: 'Akta Balik Nama', instansi: 'BPN' },
+  { id: 'pbb_siap', label: 'PBB', instansi: 'Dispenda' },
+  { id: 'bphtb', label: 'BPHTB', instansi: 'Dispenda' },
+  { id: 'pph', label: 'PPh / SSP', instansi: 'KPP' },
+  { id: 'foto_ktp', label: 'Foto KTP', instansi: 'BPN' },
+  { id: 'surat_kuasa', label: 'Surat Kuasa', instansi: 'BPN' },
+  { id: 'ktp_kuasa', label: 'KTP Kuasa', instansi: 'BPN' }
 ];
 
 function todayISO() {
@@ -48,10 +49,49 @@ function createDefaultSiapItems() {
   return DEFAULT_BERKAS_SIAP.map((item) => ({
     id: item.id,
     label: item.label,
+    instansi: item.instansi || 'BPN',
     checked: false,
     tanggal: '',
     catatan: ''
   }));
+}
+
+function formatSertifikat(sertifikat) {
+  if (!sertifikat || typeof sertifikat !== 'object') return '';
+  const jenisRaw = sertifikat.jenis === 'Lainnya'
+    ? String(sertifikat.jenisCustom || '').trim()
+    : String(sertifikat.jenis || '').trim();
+  const nomor = String(sertifikat.nomor || '').trim();
+  const kelurahan = String(sertifikat.kelurahan || '').trim().replace(/^kel\.?\s*/i, '');
+  if (!nomor && !kelurahan) return '';
+  const prefix = jenisRaw ? `${jenisRaw} ` : '';
+  if (nomor && kelurahan) return `${prefix}${nomor}/${kelurahan}`;
+  if (nomor) return `${prefix}${nomor}`;
+  return kelurahan;
+}
+
+function parseLokasiObjek(lokasiStr) {
+  const raw = String(lokasiStr || '').trim();
+  if (!raw) return { jenis: 'SHM', jenisCustom: '', nomor: '', kelurahan: '' };
+  const match = raw.match(/^(SHM|NIB|SHGB|SHP|HGU|Letter C|SHMRS)\s*(?:No\.?\s*)?([^/]+?)(?:\s*\/\s*(?:Kel\.?\s*)?(.+))?$/i);
+  if (match) {
+    return {
+      jenis: match[1].toUpperCase() === 'LETTER C' ? 'Letter C' : match[1].toUpperCase(),
+      jenisCustom: '',
+      nomor: (match[2] || '').trim(),
+      kelurahan: (match[3] || '').trim()
+    };
+  }
+  const slashParts = raw.split('/');
+  if (slashParts.length >= 2) {
+    return {
+      jenis: 'Lainnya',
+      jenisCustom: '',
+      nomor: slashParts[0].trim(),
+      kelurahan: slashParts.slice(1).join('/').replace(/^kel\.?\s*/i, '').trim()
+    };
+  }
+  return { jenis: 'SHM', jenisCustom: '', nomor: raw, kelurahan: '' };
 }
 
 function createDefaultProses() {
@@ -316,7 +356,15 @@ function allProcessStepsDone(record) {
 
 function normalizePpatRecord(r) {
   const masuk = Array.isArray(r.berkasMasuk) && r.berkasMasuk.length ? r.berkasMasuk : createDefaultMasukItems();
-  const siap = Array.isArray(r.berkasSiap) && r.berkasSiap.length ? r.berkasSiap : createDefaultSiapItems();
+  const rawSiap = Array.isArray(r.berkasSiap) && r.berkasSiap.length ? r.berkasSiap : createDefaultSiapItems();
+  const defaultInstansiMap = DEFAULT_BERKAS_SIAP.reduce((acc, item) => {
+    acc[item.id] = item.instansi;
+    return acc;
+  }, {});
+  const siap = rawSiap.map((item) => ({
+    ...item,
+    instansi: item.instansi || defaultInstansiMap[item.id] || 'BPN'
+  }));
   const proses = r.proses && typeof r.proses === 'object'
     ? {
         dispenda: { status: 'menunggu', catatan: '', updatedAt: '', ...(r.proses.dispenda || {}) },
@@ -332,13 +380,24 @@ function normalizePpatRecord(r) {
     tahap = 'selesai';
   }
 
+  const sertifikat = r.sertifikat && typeof r.sertifikat === 'object'
+    ? {
+        jenis: r.sertifikat.jenis || 'SHM',
+        jenisCustom: r.sertifikat.jenisCustom || '',
+        nomor: r.sertifikat.nomor || '',
+        kelurahan: r.sertifikat.kelurahan || ''
+      }
+    : parseLokasiObjek(r.lokasiObjek);
+  const formattedLokasi = formatSertifikat(sertifikat) || r.lokasiObjek || '';
+
   return {
     id: r.id || makeId('ppat'),
     noBerkas: r.noBerkas || 'PPAT-000',
     namaClient: r.namaClient || 'Tanpa Nama',
     noHp: r.noHp || '',
     keperluan: r.keperluan === 'Hibah' ? 'Hibah' : 'Balik Nama',
-    lokasiObjek: r.lokasiObjek || '',
+    sertifikat,
+    lokasiObjek: formattedLokasi,
     tanggalMasuk: r.tanggalMasuk || todayISO(),
     catatanAwal: r.catatanAwal || '',
     tahap,
@@ -603,6 +662,41 @@ const GitHubSync = {
       sha: body.sha || '',
       htmlUrl: body.html_url || ''
     };
+  },
+
+  async pullPublicLatest(cfg, token = '') {
+    // 1. Jika ada token, pakai GitHub Contents API (paling cepat & tidak kena cache CDN)
+    if (token) {
+      try {
+        const apiRes = await this.pullJson(cfg, token);
+        return apiRes.data;
+      } catch {
+        // lanjut fallback publik
+      }
+    }
+
+    // 2. Fetch raw.githubusercontent.com (cache-busted) untuk update lintas browser tanpa token
+    const owner = encodeURIComponent(cfg.owner);
+    const repo = encodeURIComponent(cfg.repo);
+    const branch = encodeURIComponent(cfg.branch);
+    const path = encodeRepoPath(cfg.path);
+    const ts = Date.now();
+    const candidates = [
+      `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path}?t=${ts}`,
+      `./${cfg.path}?t=${ts}`
+    ];
+
+    for (const url of candidates) {
+      try {
+        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) continue;
+        const text = await res.text();
+        return Store.parseImportedJson(text);
+      } catch {
+        // coba kandidat berikutnya
+      }
+    }
+    return null;
   },
 
   async pushJson(cfg, token, data, commitMessage = '') {
