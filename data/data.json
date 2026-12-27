@@ -1,7 +1,121 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T07:31:47.038Z",
+  "updatedAt": "2026-12-27T13:22:54.480Z",
   "ppat": [
+    {
+      "id": "ppat-my5vog9i-wxs12",
+      "namaClient": "agus ugas",
+      "keperluan": "Balik Nama",
+      "noHp": "09123321123",
+      "tanggalMasuk": "2026-12-27",
+      "noBerkas": "PPAT-2026-009",
+      "lokasiObjek": "SHM 02322",
+      "catatanAwal": "",
+      "tahap": "siap",
+      "berkasMasuk": [
+        {
+          "id": "pbb",
+          "label": "Pajak PBB",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp1",
+          "label": "Foto KTP Pihak Pertama",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp2",
+          "label": "Foto KTP Pihak Kedua",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        },
+        {
+          "id": "sertifikat",
+          "label": "Sertifikat Tanah",
+          "checked": true,
+          "fileName": "",
+          "fileData": "",
+          "catatan": ""
+        }
+      ],
+      "berkasSiap": [
+        {
+          "id": "akta",
+          "label": "Akta Balik Nama",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "pbb_siap",
+          "label": "PBB",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "bphtb",
+          "label": "BPHTB",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "foto_ktp",
+          "label": "Foto KTP",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "surat_kuasa",
+          "label": "Surat Kuasa",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        },
+        {
+          "id": "ktp_kuasa",
+          "label": "KTP Kuasa",
+          "checked": false,
+          "tanggal": "",
+          "catatan": ""
+        }
+      ],
+      "proses": {
+        "dispenda": {
+          "status": "menunggu",
+          "catatan": "",
+          "updatedAt": ""
+        },
+        "kpp": {
+          "status": "menunggu",
+          "catatan": "",
+          "updatedAt": ""
+        },
+        "bpn": {
+          "status": "menunggu",
+          "catatan": "",
+          "updatedAt": ""
+        }
+      },
+      "pembayaran": {
+        "status": "belum_lunas",
+        "totalBiaya": 0,
+        "totalDibayar": 0,
+        "tanggalLunas": "",
+        "catatan": "",
+        "riwayat": []
+      }
+    },
     {
       "id": "ppat-my42grmb-9rpws",
       "noBerkas": "PPAT-2026-008",
