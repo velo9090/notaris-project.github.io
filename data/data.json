@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-27T13:53:08.842Z",
+  "updatedAt": "2026-12-27T13:53:11.572Z",
   "ppat": [
     {
       "id": "ppat-my5wruhe-ct0d6",
@@ -17,7 +17,7 @@
       },
       "lokasiObjek": "SHM 08332/simpang rimbo",
       "catatanAwal": "",
-      "tahap": "masuk",
+      "tahap": "siap",
       "berkasMasuk": [
         {
           "id": "pbb",
