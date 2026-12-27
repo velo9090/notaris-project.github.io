@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-27T13:23:17.153Z",
+  "updatedAt": "2026-12-27T13:23:24.619Z",
   "ppat": [
     {
       "id": "ppat-my5vpf49-3e4tl",
@@ -11,7 +11,7 @@
       "noBerkas": "PPAT-2026-010",
       "lokasiObjek": "SHM 01133",
       "catatanAwal": "",
-      "tahap": "masuk",
+      "tahap": "siap",
       "berkasMasuk": [
         {
           "id": "pbb",
