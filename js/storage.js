@@ -567,19 +567,61 @@ const Store = {
 };
 
 /* ==========================================================
-   Backend Proxy Sync (PAT disimpan HANYA di Backend!)
+   Dual-Mode Sync:
+   1. PRIORITAS UTAMA: Backend Proxy (PAT hanya di environment backend)
+   2. FALLBACK SEMENTARA: Direct GitHub API (jika URL Backend belum diatur,
+      memakai kunci akses yang tersimpan di browser user — TIDAK pernah di-hardcode)
    ========================================================== */
 const BACKEND_CONFIG_KEY = 'sinotaris_backend_cfg_v1';
+const GH_TOKEN_SESSION_KEY = 'sinotaris_gh_token_session_v1';
+const GH_TOKEN_LOCAL_KEY = 'sinotaris_gh_token_local_v1';
 
 const DEFAULT_BACKEND_CONFIG = {
-  backendUrl: '', // Mis. https://sinotaris-sync.vercel.app/api/sync
-  syncKey: '',    // Opsional jika backend memakai SYNC_KEY
+  backendUrl: '',
+  syncKey: '',
   owner: 'velo9090',
   repo: 'notaris-project.github.io',
   branch: 'main',
+  rememberToken: true,
   lastPushAt: '',
   lastCommitUrl: ''
 };
+
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+function base64ToUtf8(b64) {
+  const clean = String(b64 || '').replace(/\s+/g, '');
+  const binary = atob(clean);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+
+function ghApiHeaders(token) {
+  const h = {
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    'Content-Type': 'application/json'
+  };
+  if (token) h.Authorization = `Bearer ${token}`;
+  return h;
+}
+
+function translateGhStatus(status, msg) {
+  if (status === 401) return 'Token GitHub tidak valid atau kedaluwarsa (HTTP 401).';
+  if (status === 403) return 'Akses ditolak (HTTP 403). Pastikan izin Contents: Read and write aktif.';
+  if (status === 404) return 'Repository, branch, atau file tidak ditemukan (HTTP 404).';
+  if (status === 409) return 'Konflik sinkronisasi (HTTP 409). Silakan coba Simpan ulang.';
+  return `Gagal terhubung ke GitHub (HTTP ${status})${msg ? ': ' + msg : '.'}`;
+}
 
 const BackendSync = {
   loadConfig() {
@@ -598,6 +640,7 @@ const BackendSync = {
       owner: String(cfg.owner || DEFAULT_BACKEND_CONFIG.owner).trim(),
       repo: String(cfg.repo || DEFAULT_BACKEND_CONFIG.repo).trim(),
       branch: String(cfg.branch || DEFAULT_BACKEND_CONFIG.branch).trim(),
+      rememberToken: Boolean(cfg.rememberToken),
       lastPushAt: cfg.lastPushAt || '',
       lastCommitUrl: cfg.lastCommitUrl || ''
     };
@@ -605,8 +648,32 @@ const BackendSync = {
     return clean;
   },
 
+  getLegacyToken() {
+    return sessionStorage.getItem(GH_TOKEN_SESSION_KEY) || localStorage.getItem(GH_TOKEN_LOCAL_KEY) || '';
+  },
+
+  setLegacyToken(token, remember = true) {
+    const clean = String(token || '').trim();
+    sessionStorage.removeItem(GH_TOKEN_SESSION_KEY);
+    localStorage.removeItem(GH_TOKEN_LOCAL_KEY);
+    if (!clean) return;
+    if (remember) localStorage.setItem(GH_TOKEN_LOCAL_KEY, clean);
+    else sessionStorage.setItem(GH_TOKEN_SESSION_KEY, clean);
+  },
+
+  clearLegacyToken() {
+    sessionStorage.removeItem(GH_TOKEN_SESSION_KEY);
+    localStorage.removeItem(GH_TOKEN_LOCAL_KEY);
+  },
+
+  getMode(cfg) {
+    if (cfg && cfg.backendUrl) return 'backend';
+    if (this.getLegacyToken()) return 'direct';
+    return 'none';
+  },
+
   isConfigured(cfg) {
-    return Boolean(cfg && cfg.backendUrl);
+    return this.getMode(cfg) !== 'none';
   },
 
   headers(cfg) {
@@ -616,23 +683,75 @@ const BackendSync = {
   },
 
   async testConnection(cfg) {
-    if (!this.isConfigured(cfg)) throw new Error('URL Backend Sinkronisasi belum diisi.');
-    const res = await fetch(`${cfg.backendUrl}?slice=meta&_=${Date.now()}`, {
-      method: 'GET',
-      headers: this.headers(cfg),
-      cache: 'no-store'
-    });
-    const body = await res.json().catch(() => ({}));
-    if (!res.ok || body.ok === false) {
-      throw new Error(body.error || `Backend merespons HTTP ${res.status}.`);
+    const mode = this.getMode(cfg);
+    if (mode === 'backend') {
+      const res = await fetch(`${cfg.backendUrl}?slice=meta&_=${Date.now()}`, {
+        method: 'GET',
+        headers: this.headers(cfg),
+        cache: 'no-store'
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || body.ok === false) throw new Error(body.error || `Backend HTTP ${res.status}.`);
+      return { mode: 'backend', message: 'Koneksi Backend Proxy berhasil & siap push!' };
     }
-    return body;
+    if (mode === 'direct') {
+      const token = this.getLegacyToken();
+      const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`, {
+        method: 'GET',
+        headers: ghApiHeaders(token),
+        cache: 'no-store'
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(translateGhStatus(res.status, body.message));
+      if (!body.permissions || !body.permissions.push) {
+        throw new Error('Token valid, namun belum memiliki izin menulis (push) ke repository.');
+      }
+      return { mode: 'direct', message: `Terhubung langsung ke ${body.full_name} (mode token lokal).` };
+    }
+    throw new Error('Isi URL Backend Sinkronisasi (disarankan) atau kunci akses GitHub sementara.');
+  },
+
+  async putDirectGitHubFile(cfg, token, path, contentObj, message) {
+    const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}`;
+    const content = utf8ToBase64(JSON.stringify(contentObj, null, 2) + '\n');
+
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      let sha = '';
+      const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}&_=${Date.now()}`, {
+        method: 'GET',
+        headers: ghApiHeaders(token),
+        cache: 'no-store'
+      });
+      if (getRes.ok) {
+        const getData = await getRes.json().catch(() => ({}));
+        sha = getData.sha || '';
+      } else if (getRes.status !== 404) {
+        const err = await getRes.json().catch(() => ({}));
+        throw new Error(translateGhStatus(getRes.status, err.message));
+      }
+
+      const payload = { message, content, branch: cfg.branch };
+      if (sha) payload.sha = sha;
+      const putRes = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: ghApiHeaders(token),
+        body: JSON.stringify(payload)
+      });
+      if (putRes.status === 409 && attempt === 0) continue;
+      const putData = await putRes.json().catch(() => ({}));
+      if (!putRes.ok) throw new Error(translateGhStatus(putRes.status, putData.message));
+      return { commitUrl: putData.commit?.html_url || '', pushedAt: nowISO() };
+    }
+    throw new Error('Konflik versi berulang. Silakan coba Simpan ulang.');
   },
 
   async fetchSliceJson(cfg, sliceName) {
     const ts = Date.now();
-    // 1. Jika backend URL aktif → ambil real-time lewat backend (PAT di backend, tanpa cache CDN!)
-    if (this.isConfigured(cfg)) {
+    const mode = this.getMode(cfg);
+    const path = SLICE_PATHS[sliceName];
+
+    // 1. Backend proxy (paling aman & tanpa cache CDN)
+    if (mode === 'backend') {
       try {
         const res = await fetch(`${cfg.backendUrl}?slice=${encodeURIComponent(sliceName)}&_=${ts}`, {
           method: 'GET',
@@ -643,17 +762,26 @@ const BackendSync = {
           const body = await res.json().catch(() => ({}));
           if (body && body.ok && body.data) return body.data;
         }
-      } catch { /* fallback publik */ }
+      } catch { /* fallback */ }
     }
 
-    // 2. Fallback baca publik (untuk browser tanpa backend URL)
-    const path = SLICE_PATHS[sliceName];
-    const owner = encodeURIComponent(cfg.owner || 'velo9090');
-    const repo = encodeURIComponent(cfg.repo || 'notaris-project.github.io');
-    const branch = encodeURIComponent(cfg.branch || 'main');
+    // 2. Direct GitHub API bila token lokal tersedia (tanpa cache CDN)
+    const token = this.getLegacyToken();
+    if (token) {
+      try {
+        const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}?ref=${encodeURIComponent(cfg.branch)}&_=${ts}`;
+        const res = await fetch(url, { method: 'GET', headers: ghApiHeaders(token), cache: 'no-store' });
+        if (res.ok) {
+          const body = await res.json().catch(() => ({}));
+          if (body.content) return JSON.parse(base64ToUtf8(body.content));
+        }
+      } catch { /* fallback */ }
+    }
+
+    // 3. Fallback publik (Pages & raw GitHub)
     const urls = [
       `./${path}?t=${ts}`,
-      `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path}?t=${ts}`
+      `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${encodeURIComponent(cfg.branch)}/${path}?t=${ts}`
     ];
     for (const url of urls) {
       try {
@@ -666,30 +794,47 @@ const BackendSync = {
   },
 
   async pushSlices(cfg, store, sliceNames, message = 'update: sinkronisasi data SiNotaris') {
-    if (!this.isConfigured(cfg)) {
-      throw new Error('URL Backend Sinkronisasi belum diisi. Atur di menu Pengaturan & Data (lihat backend/README.md).');
+    const mode = this.getMode(cfg);
+    if (mode === 'none') {
+      throw new Error('Belum terhubung ke GitHub. Isi URL Backend (atau token sementara) di menu Pengaturan & Data.');
     }
+
     const allSlices = splitStoreToSlices(store);
     const ts = store.meta?.updatedAt || nowISO();
     const list = Array.from(new Set(sliceNames.filter((s) => DATA_SLICE_NAMES.includes(s))));
-    const slicesPayload = {};
-    for (const s of list) {
-      slicesPayload[s] = { version: 2, updatedAt: ts, items: allSlices[s] };
+
+    // Mode 1: Backend proxy (PAT hanya di backend)
+    if (mode === 'backend') {
+      const slicesPayload = {};
+      for (const s of list) {
+        slicesPayload[s] = { version: 2, updatedAt: ts, items: allSlices[s] };
+      }
+      const res = await fetch(cfg.backendUrl, {
+        method: 'POST',
+        headers: this.headers(cfg),
+        body: JSON.stringify({ slices: slicesPayload, meta: store.meta, message })
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || body.ok === false) {
+        throw new Error(body.error || `Gagal push ke backend (HTTP ${res.status}).`);
+      }
+      return { commitUrl: body.commitUrl || '', pushedAt: body.pushedAt || nowISO() };
     }
 
-    const res = await fetch(cfg.backendUrl, {
-      method: 'POST',
-      headers: this.headers(cfg),
-      body: JSON.stringify({ slices: slicesPayload, meta: store.meta, message })
-    });
-    const body = await res.json().catch(() => ({}));
-    if (!res.ok || body.ok === false) {
-      throw new Error(body.error || `Gagal push ke backend (HTTP ${res.status}).`);
+    // Mode 2: Direct GitHub API memakai token yang sudah disimpan browser user
+    const token = this.getLegacyToken();
+    let last = { commitUrl: '', pushedAt: nowISO() };
+    for (const s of list) {
+      last = await this.putDirectGitHubFile(
+        cfg,
+        token,
+        SLICE_PATHS[s],
+        { version: 2, updatedAt: ts, items: allSlices[s] },
+        `${message} [${s}]`
+      );
     }
-    return {
-      commitUrl: body.commitUrl || '',
-      pushedAt: body.pushedAt || nowISO()
-    };
+    last = await this.putDirectGitHubFile(cfg, token, SLICE_PATHS.meta, store.meta, message);
+    return last;
   },
 
   async syncFromRemote(cfg, localStore, { forceAll = false } = {}) {

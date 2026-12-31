@@ -1111,35 +1111,46 @@ function renderNotarisViewHTML() {
 
 function renderPengaturanViewHTML() {
   const cfg = STATE.backendCfg || BackendSync.loadConfig();
-  const configured = BackendSync.isConfigured(cfg);
+  const mode = BackendSync.getMode(cfg);
+  const modeLabel = mode === 'backend' ? 'Backend Proxy Aktif' : (mode === 'direct' ? 'Mode Token Lokal Aktif' : 'Belum Terhubung');
+  const modeCls = mode === 'backend' ? 'badge-lunas' : (mode === 'direct' ? 'badge-diproses' : 'badge-neutral');
   const statusBanner = STATE.syncFeedback
     ? `<div class="sync-status-banner ${esc(STATE.syncFeedback.type)}">${STATE.syncFeedback.html || esc(STATE.syncFeedback.message)}</div>`
-    : `<div class="sync-status-banner">${cfg.lastPushAt ? `Push terakhir ke GitHub: <strong>${esc(new Date(cfg.lastPushAt).toLocaleString('id-ID'))}</strong>` : 'Belum terhubung ke backend. Deploy folder <code>backend/</code> (Vercel / Cloudflare Worker) lalu tempel URL endpoint-nya di bawah.'}</div>`;
+    : `<div class="sync-status-banner">${cfg.lastPushAt ? `Push terakhir ke GitHub: <strong>${esc(new Date(cfg.lastPushAt).toLocaleString('id-ID'))}</strong>` : (mode === 'direct' ? 'Saat ini memakai kunci akses lokal yang sudah tersimpan di browser agar sistem tetap berjalan. Untuk keamanan maksimal, deploy folder <code>backend/</code> lalu isi URL Backend di bawah.' : 'Isi URL Backend Sinkronisasi (disarankan, lihat <code>backend/README.md</code>) atau gunakan token lokal sementara.')}</div>`;
 
   return `
     <div class="settings-grid">
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h3>Koneksi Backend Sinkronisasi GitHub</h3>
-            <p class="muted-text"><strong>PAT GitHub disimpan aman di backend</strong> (Environment Variable <code>GITHUB_TOKEN</code>), tidak pernah di frontend. Push berjalan lewat tombol <strong>Simpan</strong>, otomatis tiap <strong>10 menit</strong>, dan saat <strong>logout</strong>.</p>
+            <h3>Koneksi Sinkronisasi GitHub</h3>
+            <p class="muted-text">Disarankan menyimpan PAT di <strong>backend</strong> (<code>GITHUB_TOKEN</code>). Push berjalan lewat tombol <strong>Simpan</strong>, otomatis tiap <strong>10 menit</strong>, dan saat <strong>logout</strong>.</p>
           </div>
-          <span class="badge ${configured ? 'badge-lunas' : 'badge-neutral'}">${configured ? 'Terhubung' : 'Belum Diatur'}</span>
+          <span class="badge ${modeCls}">${modeLabel}</span>
         </div>
         <div class="panel-body">
           <div class="form-grid-2">
             <div class="form-group">
-              <label for="cfg-backend-url">URL Backend Sinkronisasi</label>
+              <label for="cfg-backend-url">URL Backend Sinkronisasi (Disarankan)</label>
               <input id="cfg-backend-url" type="text" value="${esc(cfg.backendUrl)}" placeholder="https://sinotaris-sync.vercel.app/api/sync" />
             </div>
             <div class="form-group">
               <label for="cfg-sync-key">Kunci Sync Backend (Opsional)</label>
-              <input id="cfg-sync-key" type="password" value="${esc(cfg.syncKey)}" placeholder="Kosongkan jika backend tidak memakai SYNC_KEY" autocomplete="off" />
+              <input id="cfg-sync-key" type="password" value="${esc(cfg.syncKey)}" placeholder="Kosongkan jika tidak memakai SYNC_KEY" autocomplete="off" />
             </div>
           </div>
 
+          <details style="margin-bottom:14px;">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--text-muted);padding:4px 0;">Pengaturan token lokal sementara (jika backend belum di-deploy)</summary>
+            <div class="form-group mt-12">
+              <label for="cfg-legacy-token">Token GitHub Lokal</label>
+              <input id="cfg-legacy-token" type="password" value="${esc(BackendSync.getLegacyToken())}" placeholder="Tempel token sementara jika backend belum aktif" autocomplete="off" />
+              <span class="muted-text" style="font-size:12px;">Hanya disimpan di browser perangkat ini &amp; tidak pernah dikirim ke file JSON.</span>
+            </div>
+          </details>
+
           <div class="sync-actions-row">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-cfg-save"><span class="btn-spinner hidden"></span><span class="btn-label">Simpan URL Backend</span></button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-cfg-save"><span class="btn-spinner hidden"></span><span class="btn-label">Simpan Pengaturan</span></button>
             <button type="button" class="btn btn-outline btn-sm" id="btn-cfg-test"><span class="btn-spinner hidden"></span><span class="btn-label">Uji Koneksi</span></button>
             <button type="button" class="btn btn-outline btn-sm" id="btn-cfg-pull"><span class="btn-spinner hidden"></span><span class="btn-label">Muat Ulang Data</span></button>
           </div>
@@ -1301,7 +1312,7 @@ function bindViewEvents() {
     }, 'Ya, Reset Semua');
   });
 
-  // Backend Settings
+  // Backend & Fallback Settings
   const cfgSaveBtn = document.getElementById('btn-cfg-save');
   if (cfgSaveBtn) cfgSaveBtn.addEventListener('click', () => {
     STATE.backendCfg = BackendSync.saveConfig({
@@ -1309,8 +1320,10 @@ function bindViewEvents() {
       backendUrl: document.getElementById('cfg-backend-url').value.trim(),
       syncKey: document.getElementById('cfg-sync-key').value.trim()
     });
-    STATE.syncFeedback = { type: 'success', message: 'Pengaturan backend berhasil disimpan.' };
-    showToast('Pengaturan backend disimpan.', 'success');
+    const tokInp = document.getElementById('cfg-legacy-token');
+    if (tokInp) BackendSync.setLegacyToken(tokInp.value.trim(), true);
+    STATE.syncFeedback = { type: 'success', message: 'Pengaturan sinkronisasi berhasil disimpan.' };
+    showToast('Pengaturan sinkronisasi disimpan.', 'success');
     renderCurrentView();
   });
 
@@ -1321,12 +1334,14 @@ function bindViewEvents() {
       backendUrl: document.getElementById('cfg-backend-url').value.trim(),
       syncKey: document.getElementById('cfg-sync-key').value.trim()
     });
+    const tokInp = document.getElementById('cfg-legacy-token');
+    if (tokInp) BackendSync.setLegacyToken(tokInp.value.trim(), true);
     STATE.backendCfg = cfg;
     await withButtonLoading(cfgTestBtn, 'Menguji...', async () => {
       try {
-        await BackendSync.testConnection(cfg);
-        STATE.syncFeedback = { type: 'success', message: 'Koneksi backend berhasil & siap push ke GitHub!' };
-        showToast('Koneksi backend berhasil!', 'success');
+        const res = await BackendSync.testConnection(cfg);
+        STATE.syncFeedback = { type: 'success', message: res.message };
+        showToast(res.message, 'success');
       } catch (err) {
         STATE.syncFeedback = { type: 'error', message: err.message };
         showToast(err.message, 'error');
