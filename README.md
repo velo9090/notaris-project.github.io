@@ -1,27 +1,26 @@
 # SiNotaris & PPAT — Aplikasi Pencatatan Berkas
 
-Aplikasi web statis (HTML, CSS, JavaScript) yang bersih dan mudah digunakan untuk kantor **Notaris** dan **PPAT**, dilengkapi **Mode Gelap**, penyimpanan format **JSON**, serta sinkronisasi otomatis ke GitHub.
+Aplikasi web statis (HTML, CSS, JavaScript) dengan penyimpanan JSON terpisah per bagian, **Mode Gelap**, **idle timeout 45 menit**, **SKMHT Bank (Notaris & PPAT)** dengan tenggat otomatis 3 bulan, serta **sinkronisasi GitHub via backend proxy** (PAT disimpan aman di backend).
 
-## Alur Kerja PPAT
+## Alur Kerja Utama
+- **PPAT:**
+  1. **Berkas Masuk** — Lampiran dari client (format sertifikat otomatis `SHM nomor/kelurahan`, `NIB nomor/kelurahan` elektronik, `SHGB`, dll., dan `No. Berkas` otomatis read-only).
+  2. **Berkas Sudah Siap** — Kelengkapan berkas untuk diurus ke Dispenda, KPP, dan BPN.
+  3. **Sedang Diproses** — Checklist berkas siap tersedia langsung; ubah status dropdown ke `Selesai` untuk konfirmasi.
+  4. **Status Berkas** *(pengganti Berkas Selesai)* — Client/staf dapat melihat status berkas, dokumen yang diperlukan, serta informasi pembayaran lengkap termasuk yang sudah **Lunas**.
+  5. **Pembayaran** — Hanya menampilkan tagihan **Belum Dibayar** dan **Sebagian Dibayar**. Saat sudah **Lunas** (otomatis), data hilang dari daftar ini dan tetap tercatat di **Status Berkas**.
+  6. **SKMHT (Akta)** — Terhubung dengan menu **SKMHT (Bank)** di Notaris.
+- **NOTARIS:**
+  - **Daftar Akta Notaris** (terpisah di `data/notaris.json`).
+  - **SKMHT (Bank)** — Tenggat otomatis **3 bulan**, **notifikasi berjalan (marquee)** otomatis muncul mulai **H-10** sebelum tanggal tenggat, dan tombol **Perpanjang Tenggat (+3 Bulan)** aktif saat masuk rentang H-10.
 
-1. **Berkas Masuk** — Saat client datang ke kantor dan melampirkan berkas yang diperlukan (Pajak PBB, Foto KTP Pihak Pertama, Foto KTP Pihak Kedua, Sertifikat Tanah). Input sertifikat mendukung format otomatis **`SHM nomor/kelurahan`**, **`NIB nomor/kelurahan`** (elektronik), **`SHGB nomor/kelurahan`**, atau jenis lainnya. Berkas baru dapat dikonfirmasi ke **Berkas Sudah Siap** setelah seluruh lampiran client lengkap.
-2. **Berkas Sudah Siap** — Tahap menyiapkan berkas untuk diurus ke kantor terkait (**Dispenda**, **KPP**, dan **BPN**). Berkas seperti PBB, BPHTB (Dispenda) dan PPh/SSP (KPP) juga dapat dicentang langsung di menu **Sedang Diproses**.
-3. **Sedang Diproses** — Catat status, tanggal, dan catatan pada **Dispenda**, **Kantor Pajak (KPP)**, dan **BPN**, serta centang kelengkapan berkas siap selama pengurusan. Setelah lengkap & selesai semua, berkas **otomatis masuk ke Berkas Selesai**.
-4. **Berkas Selesai** — Ringkasan seluruh berkas yang tahapan instansinya sudah selesai, terhubung langsung ke **Pembayaran**.
-5. **Pembayaran** — Pantau status **Sebagian Dibayar** (lengkap dengan Total Biaya, Total Sudah Dibayarkan, dan Sisa Belum Dibayarkan) serta **Lunas**. Format nominal memakai pemisah ribuan (`1.000.000`), setiap perubahan status selalu meminta konfirmasi, dan mendukung **+ Tambah Pembayaran** dengan pencarian otomatis dari **No. Berkas**.
+## Mekanisme Save & Push GitHub
+- **PAT tidak disimpan di frontend.** Deploy folder `backend/` (Vercel atau Cloudflare Worker) dan simpan `GITHUB_TOKEN` pada environment variable backend — lihat [backend/README.md](backend/README.md).
+- Setiap aksi harian menyimpan cepat ke perangkat lokal.
+- **Tombol `Simpan`** di pojok kanan atas menjadi pusat untuk push semua perubahan sekaligus ke GitHub.
+- Aplikasi otomatis melakukan **push setiap 10 menit** selama login (jika ada perubahan) dan **push saat logout**.
+- **Idle timeout 45 menit** otomatis mengakhiri sesi jika tidak ada aktivitas (peringatan muncul di menit ke-44).
 
-<!-- ## Login -->
-
-<!-- - **Nama Notaris:** `admin`
-- **Password:** `990123` -->
-
-## Mode Gelap
-
-Klik tombol **Mode Gelap / Mode Terang** di halaman login atau pojok kanan atas aplikasi. Pilihan tersimpan otomatis.
-
-## Sinkronisasi Otomatis ke GitHub
-
-1. Buat **Fine-grained Personal Access Token** di GitHub khusus untuk repository `velo9090/notaris-project.github.io` dengan izin **Contents: Read and write**.
-2. Buka menu **Pengaturan & Data**, masukkan token tersebut, lalu klik **Simpan & Aktifkan Otomatis**.
-3. Setelah aktif, setiap tombol **Simpan**, **Konfirmasi**, **Update**, dan **Catat Pembayaran** otomatis memperbarui file `data/data.json` dan mengirimnya ke GitHub di latar belakang (tanpa tombol Push terpisah).
-4. *(Keamanan)* Token hanya disimpan di browser dan tidak pernah ditulis ke dalam file JSON.
+## Login
+- **Nama Notaris:** `admin`
+- **Password:** `990123`

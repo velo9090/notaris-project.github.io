@@ -65,7 +65,7 @@
       </div>
 
       <p class="login-footnote">
-        Kelola berkas Balik Nama, Hibah, proses instansi, dan pembayaran klien dengan rapi dan mudah.
+        Kelola berkas PPAT, Notaris, SKMHT Bank, dan pembayaran klien dengan rapi.
       </p>
     </div>
   </section>
@@ -92,7 +92,6 @@
         </button>
       </div>
 
-      <!-- Jenis Switcher -->
       <div class="sidebar-section">
         <div class="sidebar-label">Pilih Jenis</div>
         <div class="jenis-switcher" role="tablist" aria-label="Pilih Jenis Layanan">
@@ -123,15 +122,20 @@
           <span>Sedang Diproses</span>
           <span id="badge-diproses" class="nav-badge">0</span>
         </button>
-        <button type="button" class="nav-item" data-view="selesai-berkas">
+        <button type="button" class="nav-item" data-view="status-berkas">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          <span>Berkas Selesai</span>
-          <span id="badge-selesai" class="nav-badge">0</span>
+          <span>Status Berkas</span>
+          <span id="badge-status" class="nav-badge">0</span>
         </button>
         <button type="button" class="nav-item" data-view="pembayaran">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
           <span>Pembayaran</span>
           <span id="badge-pembayaran" class="nav-badge">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="skmht">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+          <span>SKMHT (Akta)</span>
+          <span id="badge-skmht-ppat" class="nav-badge">0</span>
         </button>
       </nav>
 
@@ -142,6 +146,11 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <span>Daftar Akta Notaris</span>
           <span id="badge-notaris" class="nav-badge">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="skmht">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+          <span>SKMHT (Bank)</span>
+          <span id="badge-skmht-notaris" class="nav-badge">0</span>
         </button>
       </nav>
 
@@ -160,7 +169,7 @@
             <span>Notaris &amp; PPAT</span>
           </div>
         </div>
-        <button id="logout-btn" class="icon-btn" title="Keluar" aria-label="Keluar">
+        <button id="logout-btn" class="icon-btn" title="Keluar &amp; Simpan ke GitHub" aria-label="Keluar">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         </button>
       </div>
@@ -175,22 +184,38 @@
           </button>
           <div>
             <h2 id="topbar-page-title" class="page-title">Ringkasan</h2>
-            <p id="topbar-subtitle" class="page-subtitle">Pantau seluruh berkas Balik Nama dan Hibah dengan mudah.</p>
+            <p id="topbar-subtitle" class="page-subtitle">Pantau alur berkas dari kedatangan client hingga selesai dan pembayaran.</p>
           </div>
         </div>
 
         <div class="topbar-right">
+          <button type="button" id="save-sync-btn" class="btn btn-save btn-sm" title="Simpan &amp; push semua perubahan ke GitHub">
+            <span class="btn-spinner hidden" aria-hidden="true"></span>
+            <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span class="btn-label">Simpan</span>
+            <span id="save-pending-badge" class="save-badge hidden">0</span>
+          </button>
+
           <button type="button" id="theme-toggle-btn" class="btn btn-outline btn-sm" title="Ganti Mode Terang / Gelap">
             <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
             <span class="theme-label hide-sm">Mode Gelap</span>
           </button>
+
           <button type="button" id="primary-add-btn" class="btn btn-primary btn-sm">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             <span>Tambah Berkas</span>
           </button>
         </div>
       </header>
+
+      <!-- RUNNING NOTIFICATION MARQUEE FOR SKMHT H-10 DEADLINE -->
+      <div id="skmht-marquee-banner" class="marquee-banner hidden" role="alert" title="Klik untuk membuka daftar SKMHT">
+        <span class="marquee-tag">PERINGATAN SKMHT</span>
+        <div class="marquee-viewport">
+          <div id="skmht-marquee-track" class="marquee-track"></div>
+        </div>
+      </div>
 
       <main id="content-area" class="content-area"></main>
     </div>
@@ -280,7 +305,10 @@
 
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" data-close-modal="ppat-form-modal">Batal</button>
-          <button type="submit" class="btn btn-primary">Simpan Berkas</button>
+          <button type="submit" id="ppat-submit-btn" class="btn btn-primary">
+            <span class="btn-spinner hidden" aria-hidden="true"></span>
+            <span class="btn-label">Simpan Berkas</span>
+          </button>
         </div>
       </form>
     </div>
@@ -314,11 +342,131 @@
         <button type="button" class="detail-tab active" data-detail-tab="masuk" role="tab">1. Berkas Masuk</button>
         <button type="button" class="detail-tab" data-detail-tab="siap" role="tab">2. Berkas Siap</button>
         <button type="button" class="detail-tab" data-detail-tab="diproses" role="tab">3. Sedang Diproses</button>
-        <button type="button" class="detail-tab" data-detail-tab="selesai-berkas" role="tab">4. Berkas Selesai</button>
+        <button type="button" class="detail-tab" data-detail-tab="status-berkas" role="tab">4. Status Berkas</button>
         <button type="button" class="detail-tab" data-detail-tab="pembayaran" role="tab">5. Pembayaran</button>
       </div>
 
       <div id="detail-tab-body" class="modal-body detail-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH / EDIT SKMHT -->
+  <div id="skmht-form-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="skmht-modal-title">
+    <div class="modal-backdrop" data-close-modal="skmht-form-modal"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="skmht-modal-title">Tambah SKMHT Bank</h3>
+          <p class="muted-text">Penerbitan SKMHT di Notaris • Pembuatan akta (APHT) di PPAT • Tenggat otomatis 3 bulan.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="skmht-form-modal" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="skmht-form" class="modal-body">
+        <input type="hidden" id="skmht-edit-id" />
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="skmht-no-berkas">No. SKMHT (Otomatis)</label>
+            <input id="skmht-no-berkas" type="text" class="auto-id-field" readonly />
+          </div>
+          <div class="form-group">
+            <label for="skmht-bank">Nama Bank / Kreditur <span class="req">*</span></label>
+            <input id="skmht-bank" type="text" placeholder="Contoh: Bank Mandiri / BRI / BCA" required />
+          </div>
+          <div class="form-group">
+            <label for="skmht-debitur">Nama Debitur / Pemberi HT <span class="req">*</span></label>
+            <input id="skmht-debitur" type="text" placeholder="Contoh: Ahmad Suryadi" required />
+          </div>
+          <div class="form-group">
+            <label for="skmht-hp">No. Telepon / PIC Bank</label>
+            <input id="skmht-hp" type="text" placeholder="08xxxxxxxxxx" />
+          </div>
+          <div class="form-group">
+            <label for="skmht-tgl-terbit">Tanggal Terbit SKMHT <span class="req">*</span></label>
+            <input id="skmht-tgl-terbit" type="date" required />
+          </div>
+          <div class="form-group">
+            <label for="skmht-tgl-tenggat">Tanggal Tenggat (Otomatis +3 Bulan)</label>
+            <input id="skmht-tgl-tenggat" type="date" class="auto-id-field" readonly />
+          </div>
+        </div>
+
+        <div class="sertifikat-builder">
+          <div class="form-grid-3">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="skmht-sert-jenis">Jenis Sertifikat</label>
+              <select id="skmht-sert-jenis">
+                <option value="SHM">SHM</option>
+                <option value="NIB">NIB (Elektronik)</option>
+                <option value="SHGB">SHGB</option>
+                <option value="SHP">SHP</option>
+                <option value="HGU">HGU</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="skmht-sert-nomor">Nomor Sertifikat / NIB</label>
+              <input id="skmht-sert-nomor" type="text" placeholder="Contoh: 023211" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="skmht-sert-kelurahan">Kelurahan</label>
+              <input id="skmht-sert-kelurahan" type="text" placeholder="Contoh: Sukamaju" />
+            </div>
+          </div>
+          <div class="sertifikat-preview">
+            <span class="muted-text">Hasil format:</span>
+            <strong id="skmht-sert-preview">-</strong>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="skmht-status">Status SKMHT</label>
+          <select id="skmht-status">
+            <option value="Berjalan (Notaris)">Berjalan (Notaris)</option>
+            <option value="Proses Akta APHT (PPAT)">Proses Akta APHT (PPAT)</option>
+            <option value="APHT Selesai">APHT Selesai</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="skmht-catatan">Catatan</label>
+          <textarea id="skmht-catatan" rows="2" placeholder="Catatan tambahan..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="skmht-form-modal">Batal</button>
+          <button type="submit" id="skmht-submit-btn" class="btn btn-primary">
+            <span class="btn-spinner hidden" aria-hidden="true"></span>
+            <span class="btn-label">Simpan SKMHT</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DETAIL & CHECKLIST SKMHT -->
+  <div id="skmht-detail-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="skmht-detail-title">
+    <div class="modal-backdrop" data-close-modal="skmht-detail-modal"></div>
+    <div class="modal-dialog modal-xl">
+      <div class="modal-header detail-header">
+        <div>
+          <div class="detail-meta-top">
+            <span id="skmht-detail-no" class="file-code">SKMHT-001</span>
+            <span id="skmht-detail-bank" class="badge badge-gold">Bank</span>
+            <span id="skmht-detail-status" class="badge badge-navy">Berjalan</span>
+          </div>
+          <h3 id="skmht-detail-title">Nama Debitur</h3>
+          <p id="skmht-detail-meta" class="muted-text"></p>
+        </div>
+        <div class="detail-header-actions">
+          <button type="button" id="skmht-edit-info-btn" class="btn btn-outline btn-sm">Edit Info</button>
+          <button type="button" id="skmht-delete-btn" class="btn btn-danger-outline btn-sm">Hapus</button>
+          <button type="button" class="icon-btn" data-close-modal="skmht-detail-modal" aria-label="Tutup">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="skmht-detail-body" class="modal-body"></div>
     </div>
   </div>
 
@@ -379,7 +527,10 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" data-close-modal="notaris-form-modal">Batal</button>
-          <button type="submit" class="btn btn-primary">Simpan Akta</button>
+          <button type="submit" id="notaris-submit-btn" class="btn btn-primary">
+            <span class="btn-spinner hidden" aria-hidden="true"></span>
+            <span class="btn-label">Simpan Akta</span>
+          </button>
         </div>
       </form>
     </div>
@@ -453,13 +604,16 @@
           </div>
           <div class="form-group">
             <label for="pay-add-catatan">Catatan</label>
-            <input id="pay-add-catatan" type="text" placeholder="Contoh: DP awal / Pelunasan" />
+            <input id="pay-add-catatan" type="text" placeholder="Contoh: DP awal / Cicilan" />
           </div>
         </div>
 
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" data-close-modal="pembayaran-add-modal">Batal</button>
-          <button type="submit" class="btn btn-primary">Simpan Pembayaran</button>
+          <button type="submit" id="pay-add-submit-btn" class="btn btn-primary">
+            <span class="btn-spinner hidden" aria-hidden="true"></span>
+            <span class="btn-label">Simpan Pembayaran</span>
+          </button>
         </div>
       </form>
     </div>
@@ -479,6 +633,14 @@
         <button type="button" class="btn btn-outline" data-close-modal="confirm-modal">Batal</button>
         <button type="button" id="confirm-ok-btn" class="btn btn-danger">Ya, Lanjutkan</button>
       </div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN LOGOUT PUSH OVERLAY -->
+  <div id="logout-overlay" class="fullscreen-overlay hidden" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="loading-spinner-lg" aria-hidden="true"></div>
+      <p id="logout-overlay-text">Menyimpan perubahan ke GitHub...</p>
     </div>
   </div>
 
